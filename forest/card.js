@@ -105,6 +105,7 @@
   function setBackdrop(){
     const src='assets/scenes/'+(scene.background||scene.id)+'.webp';
     card.dataset.scene=scene.id;
+    document.querySelector('meta[name="theme-color"]').content=scene.id==='pink'?'#ef93ad':'#04272a';
     $('view').src=src;
     card.style.setProperty('--art','url("'+src+'")');
     if(sky){sky.scene=scene.id;sky.restY=.62}
@@ -153,7 +154,7 @@
   // Resolve the sender's preset or the random greeting once for this visit.
   function chooseWish(index){
     if(currentWish!==-1)return;
-    const pool={pine:[0,0,1,2,5,6],peach:[3,4,5,7,8],glow:[0,8,9,11,11]};
+    const pool={pink:[0,1,4,5,8,11],pine:[0,0,1,2,5,6],peach:[3,4,5,7,8],glow:[0,8,9,11,11]};
     currentWish=Number.isInteger(index)&&wishes[index]?index:random(pool[scene.id]);
     $('wishes').textContent=wishes[currentWish].join('\n');
   }

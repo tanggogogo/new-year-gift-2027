@@ -350,6 +350,55 @@ body,.card{background-color:#032126}
 }
 @media(prefers-reduced-motion:reduce){#speech.saying{animation:none}}
 
+/* The pink clearing is sunlit, so the type and sparks need their own contrast. */
+.card:not([data-scene]),.card[data-scene=pink]{
+  --gold:#953149;--silk:#fff5e8;--art:none;
+  background:linear-gradient(#dc507e,#ffd2cd 57%,#f598b3);
+}
+[data-scene=pink] .backdrop{background:none}
+[data-scene=pink] .vignette{
+  background:radial-gradient(ellipse 64% 35% at 50% 27%,#fff1e72b,transparent 95%),
+             linear-gradient(transparent 75%,#8c143400 81%,#7d0c333f 88%,#65102f8a 98%);
+}
+@media(min-aspect-ratio:64/100){
+  [data-scene=pink] .backdrop::before{background-position:center 57%;filter:blur(35px) saturate(.87) brightness(.96)}
+}
+[data-scene=pink] .foil{
+  color:#7d1738;
+  background-image:linear-gradient(175deg,#671331 10%,#982746 45%,#7a1636 88%);
+  filter:drop-shadow(0 1px 0 #fff0dabe) drop-shadow(0 3px 10px #ffe5e391);
+}
+[data-scene=pink] .date,[data-scene=pink] .address,
+[data-scene=pink] .signature,[data-scene=pink] .dedication,[data-scene=pink] #wishes{
+  color:#5d142e;text-shadow:0 1px 1px #ffe8d5a6,0 0 9px #fff1d980;
+}
+[data-scene=pink] .date{font-weight:600}
+[data-scene=pink] .address:before,[data-scene=pink] .address:after{color:#8f243b}
+[data-scene=pink] .flourish{color:#a42a4e}
+[data-scene=pink] .side{background:linear-gradient(90deg,transparent,#98233eae)}
+[data-scene=pink] .side:after{background:#902543;box-shadow:0 0 4px #fff1dc}
+[data-scene=pink] .sparkle{background:radial-gradient(ellipse closest-side,#fff2af68,#fff0c633 54%,transparent 93%)}
+[data-scene=pink] .wonder,[data-scene=pink] .rustle{
+  filter:drop-shadow(0 1px 0 #fff4de) drop-shadow(0 1px 5px #ffe1bc)
+}
+[data-scene=pink] .wonder svg,[data-scene=pink] .rustle{stroke:#a12a49}
+[data-scene=pink] .wonder circle{fill:#a12a49}
+[data-scene=pink] .soundbar,[data-scene=pink] .after button,[data-scene=pink] .notice{
+  background:#761631c9;color:#fff5e6;border-color:#fff8e29c;box-shadow:0 3px 10px #7017362b;
+}
+[data-scene=pink] .after #clap{background:#fff1da;color:#85203b;border-color:#fffcf1}
+[data-scene=pink] #clap svg{fill:#dc3861}
+[data-scene=pink] .invite,[data-scene=pink] .after>span{
+  color:#fff8ed;text-shadow:0 1px 3px #570017,0 2px 9px #731237,0 0 18px #8a1031;
+}
+[data-scene=pink] .invite svg{color:#fff5d7;filter:drop-shadow(0 1px 2px #8c1434)}
+[data-scene=pink] #speech{
+  --fill:#fff4dd;--ink:#772f21;
+  filter:drop-shadow(0 2px 1px #9e375c36) drop-shadow(0 4px 12px #7713313b);
+}
+[data-scene=pink] #speech[data-speaker=bear]{--fill:#fff5fa;--ink:#73213f}
+[data-scene=pink] #speech[data-speaker=bear] .tiny-paw{fill:#cf476f}
+
 </style></head>
 <body>
   <img fetchpriority="low" loading="lazy" id="share-cover" src="assets/share/glow-gift.jpg" width="600" height="600" hidden alt="">
@@ -428,6 +477,7 @@ body,.card{background-color:#032126}
 <script>
 window.GIFT = {
   scenes: [
+    {id:'pink', name:'樱雪森林'},
     {id:'pine', name:'松林小屋'},
     {id:'peach', name:'花灯小径'},
     {id:'glow', name:'萤火溪谷'}
@@ -458,10 +508,10 @@ window.GIFT = {
 (() => {
   'use strict';
   const name = s => Array.from((s || '').replace(/[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]/g,'').trim()).slice(0,10).join('');
-  const safeScene = id => GIFT.scenes.some(s=>s.id===id) ? id : 'pine';
+  const safeScene = id => GIFT.scenes.some(s=>s.id===id) ? id : 'pink';
   function entry(id) {
     const scene = safeScene(id);
-    return scene === 'pine' ? 'index.html' : scene+'.html';
+    return scene === 'pink' ? 'index.html' : scene+'.html';
   }
   function describe(params) {
     const to=name(params.get('to')), from=name(params.get('from'));
@@ -661,7 +711,7 @@ window.GIFT = {
     get scene() { return this._scene; }
 
     set scene(value) {
-      const next = value === 'glow' || value === 'peach' ? value : 'pine';
+      const next = ['pink','glow','peach'].includes(value) ? value : 'pine';
       if (next !== this._scene) {
         this._scene = next;
         if (!this.raf) this.wake();
@@ -824,7 +874,7 @@ window.GIFT = {
     weather(t) {
       const {ctx, w, h, dpr, motes, scene} = this;
       const scale = Math.min(1.35, this.size/390);
-      const n = scene === 'pine' ? motes.length : scene === 'peach' ? 23 : 30;
+      const n = scene === 'pine' ? motes.length : scene === 'peach' ? 23 : scene === 'pink' ? 42 : 30;
       for (let i = 0; i < n; i++) {
         const m = motes[i*17 % motes.length];
         const a = t * m.drift + m.phase;
@@ -839,7 +889,7 @@ window.GIFT = {
           this.glow(x,y,edge*.63,alpha,hue);
           continue;
         }
-        const flower = scene === 'peach';
+        const flower = scene === 'peach' || (scene === 'pink' && i%3===0);
         const speed = (flower ? 22 : 14) + depth * 27;
         const y = (m.v*(h+40) + t*speed) % (h+40) - 20;
         const drift = 8*Math.cos(t*.71) + (flower ? 39 : 16)*sway + 5*Math.cos(a*2.5);
@@ -880,13 +930,14 @@ window.GIFT = {
         ctx.beginPath();
         for (const p of contour) ctx.lineTo(x+p.x*radius, y+p.y*radius);
         ctx.closePath();
-        ctx.strokeStyle = '#ff8899';
-        ctx.globalAlpha = .36 * expansion * unit((1.98-t)/.45);
-        ctx.lineWidth = 3;
+        const rose = this.scene==='pink';
+        ctx.strokeStyle = rose?'#c61550':'#ff8899';
+        ctx.globalAlpha = (rose?.83:.36) * expansion * unit((1.98-t)/.45);
+        ctx.lineWidth = rose ? 5 : 3;
         ctx.stroke();
-        ctx.strokeStyle='#ffd583';
+        ctx.strokeStyle=rose?'#fffadd':'#ffd583';
         ctx.lineWidth=1;
-        ctx.globalAlpha *= 1.65;
+        ctx.globalAlpha = unit(ctx.globalAlpha*1.65);
         ctx.stroke();
       }
       for (let i=0; i<contour.length; i++) {
@@ -1274,6 +1325,7 @@ window.forestImages.curious=document.getElementById('pair-photo').src;
   function setBackdrop(){
     const src=scene.id==='glow'?originalScene:'assets/scenes/'+scene.id+'.webp';
     card.dataset.scene=scene.id;
+    document.querySelector('meta[name="theme-color"]').content=scene.id==='pink'?'#ef93ad':'#04272a';
     $('view').src=src;
     card.style.setProperty('--art','url("'+src+'")');
     if(sky){sky.scene=scene.id;sky.restY=.62}
@@ -1322,7 +1374,7 @@ window.forestImages.curious=document.getElementById('pair-photo').src;
   // Resolve the sender's preset or the random greeting once for this visit.
   function chooseWish(index){
     if(currentWish!==-1)return;
-    const pool={pine:[0,0,1,2,5,6],peach:[3,4,5,7,8],glow:[0,8,9,11,11]};
+    const pool={pink:[0,1,4,5,8,11],pine:[0,0,1,2,5,6],peach:[3,4,5,7,8],glow:[0,8,9,11,11]};
     currentWish=Number.isInteger(index)&&wishes[index]?index:random(pool[scene.id]);
     $('wishes').textContent=wishes[currentWish].join('\n');
   }

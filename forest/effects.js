@@ -173,7 +173,7 @@
     get scene() { return this._scene; }
 
     set scene(value) {
-      const next = value === 'glow' || value === 'peach' ? value : 'pine';
+      const next = ['pink','glow','peach'].includes(value) ? value : 'pine';
       if (next !== this._scene) {
         this._scene = next;
         if (!this.raf) this.wake();
@@ -336,7 +336,7 @@
     weather(t) {
       const {ctx, w, h, dpr, motes, scene} = this;
       const scale = Math.min(1.35, this.size/390);
-      const n = scene === 'pine' ? motes.length : scene === 'peach' ? 23 : 30;
+      const n = scene === 'pine' ? motes.length : scene === 'peach' ? 23 : scene === 'pink' ? 42 : 30;
       for (let i = 0; i < n; i++) {
         const m = motes[i*17 % motes.length];
         const a = t * m.drift + m.phase;
@@ -351,7 +351,7 @@
           this.glow(x,y,edge*.63,alpha,hue);
           continue;
         }
-        const flower = scene === 'peach';
+        const flower = scene === 'peach' || (scene === 'pink' && i%3===0);
         const speed = (flower ? 22 : 14) + depth * 27;
         const y = (m.v*(h+40) + t*speed) % (h+40) - 20;
         const drift = 8*Math.cos(t*.71) + (flower ? 39 : 16)*sway + 5*Math.cos(a*2.5);
@@ -392,13 +392,14 @@
         ctx.beginPath();
         for (const p of contour) ctx.lineTo(x+p.x*radius, y+p.y*radius);
         ctx.closePath();
-        ctx.strokeStyle = '#ff8899';
-        ctx.globalAlpha = .36 * expansion * unit((1.98-t)/.45);
-        ctx.lineWidth = 3;
+        const rose = this.scene==='pink';
+        ctx.strokeStyle = rose?'#c61550':'#ff8899';
+        ctx.globalAlpha = (rose?.83:.36) * expansion * unit((1.98-t)/.45);
+        ctx.lineWidth = rose ? 5 : 3;
         ctx.stroke();
-        ctx.strokeStyle='#ffd583';
+        ctx.strokeStyle=rose?'#fffadd':'#ffd583';
         ctx.lineWidth=1;
-        ctx.globalAlpha *= 1.65;
+        ctx.globalAlpha = unit(ctx.globalAlpha*1.65);
         ctx.stroke();
       }
       for (let i=0; i<contour.length; i++) {

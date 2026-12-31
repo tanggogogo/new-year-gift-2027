@@ -1,5 +1,6 @@
 window.GIFT = {
   scenes: [
+    {id:'pink', name:'樱雪森林'},
     {id:'pine', name:'松林小屋'},
     {id:'peach', name:'花灯小径'},
     {id:'glow', name:'萤火溪谷'}
