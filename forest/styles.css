@@ -20,7 +20,7 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.65;strok
 h1,h2,p{margin:0;font-weight:400}
 .card{position:relative;width:100%;height:calc(100 * var(--vh));isolation:isolate;overflow:hidden;user-select:none;-webkit-user-select:none;background:#020f2e;--center:52%;--rest:73%;--size:min(calc(var(--sw)*.957),calc(var(--vh)*47),610px)}
 .card[data-scene=kid],.card[data-scene=pig]{--center:48%;--rest:61%;--size:min(calc(var(--sw)*.91),calc(var(--vh)*43),570px)}
-.backdrop,.vignette,.stage,#sky,.flash,.touch,.veil{position:absolute;inset:0;width:100%;height:100%}
+.backdrop,.vignette,.stage,#sky,.flash,.touch{position:absolute;inset:0;width:100%;height:100%}
 .backdrop{background:radial-gradient(ellipse at 50% 72%,#264273,transparent 50%);overflow:hidden}
 .backdrop img{display:block;width:100%;height:100%;object-fit:fill;transition:opacity .26s}
 @media(min-aspect-ratio:64/100){
@@ -69,10 +69,10 @@ h1,h2,p{margin:0;font-weight:400}
 .invite span:after{left:107%;transform:rotate(180deg)}
 .after{z-index:6;position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 3.7%);left:50%;transform:translateX(-50%);width:min(94%,490px);display:flex;justify-content:space-between;align-items:center;gap:5px;white-space:nowrap;font-size:clamp(12px,calc(var(--sw)*.034),16px)}
 .after>span{font-family:var(--song);color:#fff2da;text-shadow:0 2px 4px #030920,0 0 10px #030920}
-.toolbar{position:absolute;top:calc(env(safe-area-inset-top,0px) + 16px);left:50%;transform:translateX(-50%);width:min(100%,820px);z-index:7;display:flex;justify-content:space-between;padding:0 19px;pointer-events:none}
+.toolbar{position:absolute;top:calc(env(safe-area-inset-top,0px) + 16px);left:50%;transform:translateX(-50%);width:min(100%,820px);z-index:7;display:flex;justify-content:flex-end;padding:0 19px;pointer-events:none}
 .toolbar button,.after button,.soundbar{pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:7px}
-#land,.soundbar,.after button,.notice{border:1px solid #ffe5b04a;border-radius:100px;background:linear-gradient(#0e203b9c,#05112a99);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 1px 9px #0001;color:#ffebbf}
-#land,.after button{min-height:40px;padding:0 14px;font-size:13px;letter-spacing:.07em}
+.soundbar,.after button,.notice{border:1px solid #ffe5b04a;border-radius:100px;background:linear-gradient(#0e203b9c,#05112a99);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 1px 9px #0001;color:#ffebbf}
+.after button{min-height:40px;padding:0 14px;font-size:13px;letter-spacing:.07em}
 .after button{min-height:39px;padding:0 12px;background:#071530ad;gap:6px}
 .toolbar button svg,.after svg{width:17px;height:17px}
 .toolbar button:active,.after button:active{opacity:.76}
@@ -83,17 +83,6 @@ h1,h2,p{margin:0;font-weight:400}
 #next:after{content:"";width:1px;height:15px;position:absolute;right:0;top:13px;background:#ffe7b845}
 .notice{z-index:8;position:absolute;top:calc(env(safe-area-inset-top,0px) + 65px);left:50%;opacity:0;transition:opacity .25s;transform:translateX(-50%);font-size:13px;white-space:nowrap;padding:8px 18px}
 .notice.show{opacity:1}
-.veil{z-index:12;display:flex;align-items:flex-end;justify-content:center;background:#02082187;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.sheet{padding:17px 21px calc(23px + env(safe-area-inset-bottom,0px));border:1px solid #ffdaa642;width:min(100%,490px);background:linear-gradient(160deg,#142848,#05132f 78%);border-radius:27px 27px 0 0;max-height:95%;overflow:auto;animation:enter .25s ease-out}
-.sheet header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
-.sheet h2{font:21px var(--song);letter-spacing:.11em}
-#dismiss{width:42px;height:42px;display:grid;place-items:center}
-#scene-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-#scene-list button{height:min(25vh,202px);min-height:103px;position:relative;border-radius:14px;overflow:hidden;border:1px solid #fbe6ae36;isolation:isolate}
-#scene-list img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 83%;z-index:-1}
-#scene-list button span{position:absolute;inset:auto 0 0;text-align:left;padding:37px 12px 11px;font-size:14px;letter-spacing:.09em;background:linear-gradient(transparent,#020c25ed)}
-#scene-list [aria-pressed=true]{box-shadow:0 0 0 2px #ffdb92}
-#scene-list [aria-pressed=true]:after{content:'✓';position:absolute;top:10px;right:10px;width:22px;line-height:22px;border-radius:50%;font-weight:bold;color:#54320b;background:#ffe2a8}
 .flash{z-index:3;opacity:0;background:radial-gradient(ellipse at 50% 54%,#fffde5 0%,#ffe199ab 37%,#ffb34429 74%,transparent)}
 .beam,.star-core{position:absolute;opacity:0;pointer-events:none}
 .beam{left:0;bottom:54%;width:100%;height:85%;background:linear-gradient(0deg,#fff6c7e6,#ffca5740 33%,transparent 92%);clip-path:polygon(33% 100%,0 0,25% 0,44% 80%,32% 0,61% 0,52% 77%,77% 0,100% 0,65% 100%);filter:blur(8px)}
@@ -112,11 +101,9 @@ h1,h2,p{margin:0;font-weight:400}
 .opening .letter{visibility:visible;transform-origin:50% 110%;animation:greet 1.18s .68s both}
 .opening .flourish,.opening #wishes,.opening .signature{animation:words 1.1s 1.5s both}
 .opening .after{animation:show-base .8s ease-out both}
-.opening #wishes.swap{animation:words .63s both}
 @keyframes aura{0%,100%{opacity:.68}50%{opacity:1}}
 @keyframes float{0%,100%{transform:translateY(1%) rotate(-1deg)}50%{transform:translateY(-1.6%) rotate(1.2deg)}}
 @keyframes point{0%,100%{transform:translateY(0)}35%{transform:translateY(-4px)}54%{transform:translateY(1px) scale(.94)}}
-@keyframes enter{from{transform:translateY(72px);opacity:0}}
 @keyframes flash{0%{opacity:0}13%{opacity:.92}100%{opacity:0}}
 @keyframes settle{
   0%{top:var(--center);transform:translate(-50%,-50%)}
@@ -137,8 +124,6 @@ h1,h2,p{margin:0;font-weight:400}
 @keyframes show-base{from{opacity:0}to{opacity:1}}
 @keyframes hide-base{from{opacity:1}to{opacity:0}}
 @keyframes words{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
-.token{position:absolute;z-index:5;pointer-events:none;color:#ffe4a8;text-shadow:0 1px 5px #301405,0 0 11px #ff943b;white-space:nowrap;font:26px Brush,var(--song);animation:rise 1.6s both}
-@keyframes rise{0%{opacity:0;transform:translate(-50%,-40%) scale(.5)}22%{opacity:1;transform:translate(-50%,-95%) scale(1.12)}65%{opacity:1}100%{opacity:0;transform:translate(-50%,-250%)}}
 @media(max-width:365px){
   .after button{font-size:12px;padding:0 9px;gap:4px}
   .after>span{font-size:11px}

@@ -258,6 +258,10 @@ function friend(scene,cat) {
 function pose(r,t,elapsed,action,parcel){
   const {root,head,body,feet,arms,ears,eyes,mouth,tail,strip,cat}=r,s=cat?1:-1;
   const age=action?.age??-999;
+  const speaking=action?.speaker===(cat?'cat':'bear');
+  const speech=pulse(age,0,90,1160,1550);
+  const voice=speaking?speech:0;
+  const listen=speaking?0:speech;
   const solo=action?.id===(cat?'cat':'bear')?age:-999;
   const beat=Math.max(pulse(elapsed,2720,3270,3660,4260),action?.id==='both'?pulse(age,0,490,735,1210):0);
   const lean=pulse(elapsed,0,325,610,865);
@@ -284,9 +288,9 @@ function pose(r,t,elapsed,action,parcel){
   }
   const waving=pulse(solo,0,250,1300,1740);
   const idle=t+(cat?0:1.93);
-  const periodic=elapsed>4400?pulse((idle*1000)%7600,3900,4370,5240,5800)*.75:0;
+  const periodic=elapsed>4400?pulse((idle*1000)%7600,3900,4370,5240,5800)*.75*(1-speech):0;
   const hello=Math.max(waving,periodic*(1-beat))*(1-beat);
-  const bow=cat?0:waving*(.5-.5*cos(solo*.010))*(1-beat);
+  const bow=cat?0:waving*(.5-.5*cos(solo*.008))*(1-beat)*.65;
   const crouch=cat?lean*.51:launch*.83+landing*.8;
   const close=beat*(cat?.048:.029);
   root.scale.set(size,size*(1-.055*crouch),size);
@@ -302,6 +306,11 @@ function pose(r,t,elapsed,action,parcel){
       (cat?.296*lookAtBox+.14*lean+.10*boxShake:.46*wait+.224*sin(hop*Math.PI))),
     s*(.044+.053*sin(idle*1.68)+.09*hello-.114*beat)+
       (cat?-.158*lean+.055*boxShake:.081*wait));
+  if(elapsed>4170){
+    head.rotation.y+=s*(.15*voice+.25*listen);
+    head.rotation.x+=voice*.057*sin(age*.016)+listen*.058*sin(age*.009);
+    head.rotation.z+=s*.053*listen;
+  }
   ears.forEach((ear,i)=>{
     const a=i?1:-1;
     ear.rotation.z=-a*(cat?.29:.02)+a*(.11*beat+.16*Math.pow(Math.max(0,sin(idle*1.5+i)),18)*sin(idle*16));
@@ -311,7 +320,9 @@ function pose(r,t,elapsed,action,parcel){
   for(const eye of eyes){
     eye.iris.visible=!smile;eye.iris.scale.y=1-.96*blink;eye.happy.visible=smile;
   }
-  mouth.scale.y=.46+.46*beat+.49*hello+.13*sin(idle*2.6)+(cat?.62*lookUp:.42*sin(hop*Math.PI));
+  const chatter=.24+.85*Math.abs(sin(age*.017)*.79+sin(age*.011)*.21);
+  const idleMouth=.46+.46*beat+.49*hello+.13*sin(idle*2.6)+(cat?.62*lookUp:.42*sin(hop*Math.PI));
+  mouth.scale.y=idleMouth*(1-voice)+chatter*voice;
   tail.rotation.z=-.195-.23*sin(idle*2.51)-.16*waving;
   strip.rotation.z=-.24*s+.092*sin(idle*2.44)+s*jump*.29;
   arms.forEach(({sign,paw,move},i)=>{

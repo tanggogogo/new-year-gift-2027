@@ -261,9 +261,9 @@
       if (!this.raf) this.wake();
     }
 
-    heart(x, y) {
+    heart(x, y, dialogue) {
       if (!this.w || !this.h || !Number.isFinite(x) || !Number.isFinite(y)) return;
-      this.pulse = { u:x/this.w, v:y/this.h, at:this.time };
+      this.pulse = { u:x/this.w, v:y/this.h, at:this.time, dialogue };
       if (!this.raf) this.wake();
     }
 
@@ -382,8 +382,9 @@
       const fade = unit((2.55-t)/.73);
       const expansion = quiet ? 1 : ease(t/.44);
       const scatter = quiet ? 0 : unit((t-1.68)/.87)**2;
-      const radius = Math.min(83,this.size*.163) * (expansion + (quiet ? 0 : .021 * Math.sin(t*7)*expansion));
-      const x = pulse.u*this.w, y = pulse.v*this.h - (quiet ? 0 : 9*unit(t/2.55));
+      const compact = pulse.dialogue && !pulse.dialogue.speech.hidden;
+      const radius = (compact ? pulse.dialogue.radius : Math.min(83,this.size*.163)) * (expansion + (quiet ? 0 : .021 * Math.sin(t*7)*expansion));
+      const x = pulse.u*this.w, y = (compact ? pulse.dialogue.centerY : pulse.v*this.h) - (quiet ? 0 : 9*unit(t/2.55));
       this.glow(x,y,radius*2.8,fade*.19,5);
       if (!quiet && t<.37) this.glow(x,y,81,(1-t/.37)**2,1,81,true);
       if (expansion < .08) return;
