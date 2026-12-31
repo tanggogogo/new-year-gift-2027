@@ -7,7 +7,7 @@
     const pathScene=location.pathname.split('/').pop().replace(/\.html$/i,'');
     if(scenes.some(s=>s.id===pathScene))params.set('scene',pathScene);
   }
-  const card=$('card'), present=$('present'), touch=$('touch'), audio=$('audio');
+  const card=$('card'), touch=$('touch'), audio=$('audio');
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
   const cue=$('cue');
   const random=list=>list[Math.floor(Math.random()*list.length)];
@@ -18,9 +18,24 @@
   let scene=requested||(params.get('scene')==='random'?random(scenes):scenes[0]);
   let opened=false, started=-1, currentWish=-1, timer=0;
   let musicOn=true, track, playlist=[], pausedByPage=false;
-  let model, pair, frameId=0, lastFrame=-Infinity, assetsReady=false;
-  let action=null,heartTimer=0,poseTimer=0;
+  let pair, frameId=0, lastFrame=-Infinity, assetsReady=false;
+  let action=null,heartTimer=0;
   const pairLayer=$('pair').parentElement;
+  const pawArea=document.querySelector('.paw-actions');
+  const staticPose=$('pair-photo');
+  const localArt=window.forestImages||{};
+  const imagePath=id=>localArt[id]||'assets/'+id+'.webp';
+  const steps=[0,150,260,360,440,530,610,690,770,845,940,1060,1220,1470,1710,1860,2010,2160,2330,2490,2680,2900,3070,3270,3930];
+  const film=new Image();
+  film.alt='';film.id='film';film.hidden=true;
+  const viewport=document.createElement('div');
+  viewport.className='sequence';viewport.append(film);pairLayer.append(viewport);
+  const loadPoses=()=>{
+    if(!film.src&&!motion.matches&&!pair){
+      film.fetchPriority='low';film.src=imagePath('unbox');
+    }
+  };
+  setTimeout(loadPoses,650);
   let menuReady=false;
   if(to||from)card.classList.add('personal');
   if(to){
@@ -40,9 +55,9 @@
     card.dataset.scene=scene.id;
     $('view').src=src;
     card.style.setProperty('--art','url("'+src+'")');
-    if(sky){sky.scene=scene.id;sky.restY=.61}
+    if(sky){sky.scene=scene.id;sky.restY=.62}
     for(const b of $('scene-list').children)b.setAttribute('aria-pressed',String(b.dataset.id===scene.id));
-    if(model||pair)requestAnimationFrame(()=>{model?.resize();pair?.resize();drawOnce()});
+    if(pair)requestAnimationFrame(()=>{pair.resize();drawOnce()});
   }
   chooseScene(scene);
   function closeMenu(){
@@ -56,7 +71,7 @@
         const b=document.createElement('button'),photo=new Image(),caption=document.createElement('span');
         b.type='button';b.dataset.id=s.id;
         b.setAttribute('aria-pressed',String(s===scene));photo.alt='';
-        photo.src='assets/share/'+s.id+'.jpg';caption.textContent=s.name;
+        photo.src='assets/share/'+s.id+'-gift.jpg';caption.textContent=s.name;
         b.append(photo,caption);
         b.onclick=()=>{chooseScene(s);closeMenu()};
         $('scene-list').append(b);
@@ -135,56 +150,70 @@
     if(sky)sky.burst(card.clientWidth*.81,card.clientHeight*.29);
   };
 
-  // Keep the prerendered layers available if WebGL is blocked or the context is lost.
-  function posePhoto(id,ms){
-    clearTimeout(poseTimer);
-    $('pair-photo').src='assets/'+id+'.webp';
-    poseTimer=setTimeout(()=>{$('pair-photo').src='assets/pals.webp'},ms);
+  // Each small frame comes from exactly the same articulated scene as the WebGL version.
+  // Never expose the bear while the card is still closed, even during a network stall.
+  function fallback(elapsed,gesture){
+    const useFilm=opened&&!motion.matches&&elapsed<4120&&film.complete&&film.naturalWidth>0;
+    film.hidden=!useFilm;
+    staticPose.hidden=useFilm;
+    if(useFilm){
+      const index=Math.max(0,steps.filter(ms=>ms<=elapsed).length-1);
+      film.style.transform='translate('+(-(index%5)*20)+'%,'+(-Math.floor(index/5)*20)+'%)';
+      return;
+    }
+    const id=!opened?'curious':motion.matches?'pals':
+      elapsed<205?'curious':elapsed<915?'reach':elapsed<1950?'peek':
+      elapsed<2650?'jump':elapsed<3170?'pals':elapsed<3930?'together':
+      gesture&&gesture.age<1240?({cat:'wave',bear:'bow',both:'together'}[gesture.id]||'pals'):'pals';
+    if(staticPose.dataset.pose!==id){
+      staticPose.dataset.pose=id;
+      staticPose.src=imagePath(id);
+    }
   }
   function drawOnce(t=performance.now()){
     const elapsed=opened?Math.max(0,t-started):-1;
     if(action&&t-action.start>1920)action=null;
     const gesture=action?{id:action.id,age:t-action.start}:null;
-    if(model&&elapsed<1900){
-      try{model.draw(t,motion.matches&&opened?2500:elapsed,motion.matches)}
-      catch(_){model=null;present.classList.remove('live-model')}
-    }
     if(pair){
-      try{pair.draw(t,elapsed,motion.matches,gesture)}
-      catch(_){pair=null;pairLayer.classList.remove('live')}
+      try{pair.draw(t,elapsed,motion.matches,gesture);return}
+      catch(_){pair=null;pairLayer.classList.remove('live');loadPoses()}
     }
+    fallback(elapsed,gesture);
   }
   function animate(t){
-    frameId=0;if((!model&&!pair)||document.hidden)return;
-    const interval=action||opened&&t-started<2200?29:43;
-    if(t-lastFrame>=interval||motion.matches){drawOnce(t);lastFrame=t}
-    if(!motion.matches&&(pair||model&&(!opened||t-started<1900)))frameId=requestAnimationFrame(animate);
+    frameId=0;
+    if(document.hidden)return;
+    const active=action||opened&&t-started<4300;
+    if(t-lastFrame>=(active?27:42)||motion.matches){drawOnce(t);lastFrame=t}
+    if(!motion.matches&&(pair||active))frameId=requestAnimationFrame(animate);
   }
   function wake(){
     cancelAnimationFrame(frameId);
-    if((model||pair)&&!document.hidden)frameId=requestAnimationFrame(animate);
+    lastFrame=-Infinity;
+    if(!document.hidden)frameId=requestAnimationFrame(animate);
   }
   function startModel(){
-    if(!assetsReady||document.hidden)return;
-    if(window.ForestPair&&!pair){
-      try{pair=new ForestPair($('pair'));pairLayer.classList.add('live')}
-      catch(_){pair=null;pairLayer.classList.remove('live')}
+    if(!assetsReady||document.hidden||pair)return;
+    if(window.ForestPair){
+      // Avoid a shader compilation pause in the middle of the surprise.
+      if(opened&&!motion.matches&&performance.now()-started<4210)return;
+      try{
+        pair=new ForestPair($('pair'));
+        pair.draw(performance.now(),opened?4600:-1,motion.matches);
+        pairLayer.classList.add('live');
+      }catch(_){pair=null;pairLayer.classList.remove('live')}
     }
-    if(window.GiftModel&&!opened&&!model){
-      try{model=new GiftModel($('model'));present.classList.add('live-model')}
-      catch(_){model=null;present.classList.remove('live-model')}
-    }
-    drawOnce();wake();
+    if(!pair)loadPoses();
+    wake();
   }
-  $('model').addEventListener('webglcontextlost',e=>{e.preventDefault();model=null;present.classList.remove('live-model')});
-  $('pair').addEventListener('webglcontextlost',e=>{e.preventDefault();pair=null;pairLayer.classList.remove('live')});
-  $('pair').addEventListener('webglcontextrestored',startModel);
-  $('model').addEventListener('webglcontextrestored',startModel);
-  window.addEventListener('DOMContentLoaded',()=>{
-    assetsReady=true;
-    requestAnimationFrame(()=>requestAnimationFrame(startModel));
+  $('pair').addEventListener('webglcontextlost',e=>{
+    e.preventDefault();pair=null;loadPoses();drawOnce();pairLayer.classList.remove('live');wake();
   });
-  window.addEventListener('resize',()=>{model?.resize();pair?.resize();drawOnce()});
+  $('pair').addEventListener('webglcontextrestored',startModel);
+  window.addEventListener('DOMContentLoaded',()=>{
+    assetsReady=true;requestAnimationFrame(()=>requestAnimationFrame(startModel));
+  });
+  window.addEventListener('resize',()=>{pair?.resize();drawOnce()});
   if(motion.addEventListener)motion.addEventListener('change',wake);
   function background(){
     if(!audio.paused)pausedByPage=true;
@@ -193,7 +222,7 @@
   function foreground(){
     if(pausedByPage)play();
     pausedByPage=false;
-    if((!model||!pair)&&assetsReady)startModel();
+    if(!pair&&assetsReady)startModel();
     wake();
   }
   document.addEventListener('visibilitychange',()=>document.hidden?background():foreground());
@@ -204,23 +233,22 @@
     clearTimeout(heartTimer);
     heartTimer=setTimeout(()=>{
       const r=pairLayer.getBoundingClientRect();
-      sky?.heart(r.left+r.width*.5,r.top+r.height*.21);
-      if(!pair&&!motion.matches)posePhoto('together',1050);
+      sky?.heart(r.left+r.width*.5,r.top+r.height*.51);
+
     },motion.matches?0:delay);
   }
   function greet(id){
     const now=performance.now();
-    if(opened&&now-started<1900)return;
+    if(!opened){openGift();return}
+    if(now-started<4100&&!motion.matches)return;
     if(action&&now-action.start<520)return;
     action={id,start:now};
     if(id==='both'){
-      if(!opened){action=null;openGift();return}
       heart(500);
     }else{
-      if(!pair&&!motion.matches)posePhoto(id==='cat'?'wave':'bow',1190);
       const rect=pairLayer.getBoundingClientRect();
       const x=rect.left+rect.width*(id==='cat'?.19:.81);
-      burst(x,rect.top+rect.height*.14,opened);
+      burst(x,rect.top+rect.height*.50,opened);
     }
     wake();
   }
@@ -229,29 +257,31 @@
   function openGift(){
     if(opened)return;
     opened=true;started=performance.now();action=null;
-    clearTimeout(poseTimer);$('pair-photo').src='assets/pals.webp';
+    loadPoses();
     if(musicOn&&cue.readyState>=2){
       cue.currentTime=0;
       const effect=cue.play();
       if(effect)effect.catch(()=>{});
     }
     play();
-    const preset=Number(params.get('wish'))-1;
+    const preset=Number(params.get('wish')||(!params.has('scene')?'1':'0'))-1;
     chooseWish(currentWish===-1&&Number.isInteger(preset)&&wishes[preset]?preset:undefined);
     card.classList.add('opening');
     document.querySelector('.letter').setAttribute('aria-hidden','false');
     document.querySelector('.intro').setAttribute('aria-hidden','true');
     touch.setAttribute('aria-label','点一下放烟花，长按连续绽放');
     $('next').hidden=false;
-    drawOnce();
+    drawOnce();wake();
     launchTimer=setTimeout(()=>{
-      const rect=present.getBoundingClientRect();
-      if(sky)sky.open(card.clientWidth/2,rect.y+rect.height*.452);
-      heart(700);
-    },motion.matches?0:410);
+      const rect=pairLayer.getBoundingClientRect();
+      if(sky)sky.open(rect.left+rect.width*.69,rect.top+rect.height*.71);
+      heart(2790);
+    },motion.matches?0:490);
     afterTimer=setTimeout(()=>{
+      pawArea.hidden=false;
       document.querySelector('.after').hidden=false;
-    },motion.matches?0:2400);
+      if(!pair)startModel();
+    },motion.matches?0:4270);
   }
   const tokens=['如愿','平安','欢喜','好运','常相见','自在如风','好事发生','健康','拥抱','顺遂'];
   let pressed=0, long=false, spot, lastToken='',lastTag=0;
@@ -286,12 +316,13 @@
   touch.oncontextmenu=e=>e.preventDefault();
   touch.onclick=e=>{
     if(!opened){openGift();return}
+    if(performance.now()-started<2100&&!motion.matches)return;
     if(!long||!e.detail)burst(e.detail?e.clientX:card.clientWidth*.5,e.detail?e.clientY:card.clientHeight*.3);
     long=false;
   };
   $('again').onclick=()=>{
-    clearTimeout(launchTimer);clearTimeout(afterTimer);clearTimeout(heartTimer);clearTimeout(poseTimer);endPress();
-    $('pair-photo').src='assets/pals.webp';action=null;
+    clearTimeout(launchTimer);clearTimeout(afterTimer);clearTimeout(heartTimer);endPress();
+    action=null;pawArea.hidden=true;
     opened=false;started=-1;pausedByPage=false;long=false;
     audio.pause();cue.pause();shuffledFirst(random(tracks.filter(t=>t!==track)));
     card.classList.remove('opening');
@@ -301,10 +332,10 @@
     document.querySelector('.intro').setAttribute('aria-hidden','false');
     $('wishes').classList.remove('swap');
     card.querySelectorAll('.token').forEach(el=>el.remove());
-    touch.setAttribute('aria-label','拆开新年礼盒');
+    touch.setAttribute('aria-label','让小橘猫拆礼物');
     touch.focus({preventScroll:true});
     if(sky)sky.reset();
-    if(!model||!pair)startModel();
+    if(!pair)startModel();
     drawOnce();wake();
   };
 })();

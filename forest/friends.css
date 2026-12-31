@@ -2,17 +2,20 @@
 body,.card{background-color:#032126}
 .card{--center:41.6%;--rest:50%;--size:min(calc(var(--sw)*.77),calc(var(--vh)*33),480px);--pals:min(100vw,calc(var(--vh)*52),740px)}
 .vignette{background:linear-gradient(#00171b38,transparent 13%,transparent 76%,#00131a0d 81%,#031620ac 92%,#041321bd)}
-.pair-stage,.paw-actions{position:absolute;z-index:2;left:50%;transform:translateX(-50%);width:var(--pals);aspect-ratio:552/354;bottom:16.8%;pointer-events:none}
-.pair-stage>*{position:absolute;display:block;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.pair-stage,.paw-actions{position:absolute;z-index:2;left:50%;transform:translateX(-50%);width:var(--pals);aspect-ratio:552/580;bottom:16.8%;pointer-events:none}
+.pair-stage>img,.pair-stage>canvas{position:absolute;display:block;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
 .pair-stage #pair,.pair-stage.live #pair-photo{visibility:hidden}
 .pair-stage.live #pair{visibility:visible}
+.sequence{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.sequence img{display:block;position:absolute;left:0;top:0;width:500%;height:500%;max-width:none}
+.pair-stage.live .sequence{display:none}
 .paw-actions{z-index:6;display:grid;grid-template-columns:41% 18% 41%;align-items:end}
-.paw-actions button{height:81%;border-radius:45%;pointer-events:auto;touch-action:manipulation}
-.paw-actions #both{height:60%}
+.paw-actions button{height:50%;border-radius:45%;pointer-events:auto;touch-action:manipulation}
+.paw-actions #both{height:38%}
 .paw-actions button:active{background:radial-gradient(ellipse,#fff2b333,transparent 68%)}
 #sky{z-index:3}
-.flash{background:radial-gradient(ellipse at 50% 42%,#fffde5 0%,#ffe199ab 37%,#ffb34429 74%,transparent);z-index:3}
-.intro{top:18.2%}
+.flash{background:radial-gradient(ellipse at 68% 69%,#fffde590 0%,#ffe19941 28%,transparent 64%);z-index:3}
+.intro{top:24.2%}
 .intro h1{font-size:clamp(24px,calc(var(--sw)*.101),63px);letter-spacing:.045em;line-height:1.26;padding:.15em 0 .17em .04em}
 .address{font-size:clamp(14px,calc(var(--sw)*.041),21px)}
 .date{font-size:clamp(26px,calc(var(--sw)*.093),51px)}
@@ -41,22 +44,24 @@ body,.card{background-color:#032126}
 #scene-list button span{padding:20px 0 6px;text-align:center;font-size:14px;letter-spacing:0;text-shadow:0 1px 5px #001b1f}
 #scene-list img{object-position:center}
 #scene-list [aria-pressed=true]:after{width:18px;line-height:18px;top:4px;right:4px;font-size:12px}
-.opening .present{animation-name:unpack;animation-duration:1.85s}
-.opening .star-core,.opening .beam{animation:shine 1s .42s both}
-@keyframes unpack{
-  0%{transform:translate(-50%,-50%);opacity:1}
-  20%{transform:translate(-50%,-45%) scale(.93)}
-  30%{transform:translate(-50%,-54%) scale(1.12)}
-  53%{transform:translate(-50%,-27%) scale(.6);opacity:1}
-  80%,100%{transform:translate(-50%,-15%) scale(.13);opacity:0}
-}
+.sparkle{position:absolute;left:36%;top:31%;width:63%;height:61%;background:radial-gradient(ellipse closest-side,#ffb84963,#ffb83615 68%,transparent 98%);animation:aura 3.2s infinite}
+.wonder{position:absolute;left:32%;top:29%;width:10%;transform:rotate(13deg);animation:curiosity 3.64s infinite;filter:drop-shadow(1px 2px 8px #ffac40aa)}
+.wonder svg{display:block;width:100%;height:auto;stroke:#ffe7a8;stroke-width:7}
+.wonder circle{fill:#ffe7a8;stroke:none}
+.rustle{position:absolute;left:68%;width:11%;top:40%;height:auto;stroke:#ffdb79;stroke-width:5;animation:tapping 2.417s .15s infinite both;filter:drop-shadow(1px 1px 6px #ffab2cee)}
+@keyframes curiosity{0%,100%{opacity:.64;transform:translateY(4%) rotate(8deg)}46%{opacity:1;transform:translateY(-13%) rotate(18deg)}}
+@keyframes tapping{0%,34%,100%{opacity:0;transform:translateY(15%) scale(.65)}11%,22%{opacity:1;transform:translateY(-6%) scale(1.02)}}
+.opening .rustle,.opening .wonder,.opening .sparkle{display:none}
+.opening .letter{animation-delay:1.68s}
+.opening .flourish,.opening #wishes,.opening .signature{animation-delay:2.65s}
+.opening .flash{animation-delay:.54s}
 @media(min-aspect-ratio:64/100){
   .backdrop img{width:min(100vw,calc(var(--vh)*64))}
 }
 @media(max-height:675px){
   .invite{gap:3px;bottom:calc(3% + env(safe-area-inset-bottom,0px)*.37)}
   .invite svg{height:23px}
-  .intro{top:19%}
+  .intro{top:22.8%}
   .card{--center:42%;--size:min(calc(var(--sw)*.73),calc(var(--vh)*30.5))}
   .after{bottom:calc(3.3% + env(safe-area-inset-bottom,0px)*.46)}
   .letter,.card.personal .letter{top:26.5%}
@@ -69,7 +74,7 @@ body,.card{background-color:#032126}
 @media(max-height:490px){
   .card{--pals:min(90vw,calc(var(--vh)*52))}
   .date{font-size:calc(var(--vh)*5.1)}
-  .intro{top:16%}
+  .intro{top:20%}
   .intro h1{font-size:calc(var(--vh)*6)}
   .address,.invite span{font-size:calc(var(--vh)*3.3)}
   .after button{min-height:38px}

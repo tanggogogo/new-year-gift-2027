@@ -37,10 +37,10 @@
     ctx.fillStyle='#ffe3a6';
     const font='"Songti SC","STSong","SimSun",serif';
     ctx.font='bold 52px '+font;
-    ctx.fillText(info.to?info.to+'，亲启':'森林里的新年礼物',57,1199,535);
+    ctx.fillText(info.to?info.to+'，亲启':'小橘猫的新年礼物',57,1199,535);
     ctx.font='40px '+font;
     ctx.fillStyle='#fff4db';
-    ctx.fillText('小橘猫和小熊给你拜年啦',57,1281,530);
+    ctx.fillText('猜猜礼盒里藏着什么？',57,1281,530);
     ctx.fillStyle='#f9d397';
     ctx.font='36px '+font;
     ctx.fillText(info.from?'—— '+info.from:'✦   新年快乐   ✦',57,1351,535);

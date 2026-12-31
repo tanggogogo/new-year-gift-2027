@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#082e28">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
-<link rel="icon" href="./assets/share/pine.jpg">
-<title>森林里的新年礼物 · 写祝福</title>
+<link rel="icon" href="./assets/share/pine-gift.jpg">
+<title>小橘猫的新年礼物 · 写祝福</title>
 <style>:root{
   color-scheme: dark;
   --pine:#082d27;--needle:#13443a;--text:#fff4d9;--dim:#c2d6c8;--gold:#f6d089;
@@ -143,11 +143,11 @@ body.sending{overflow:hidden}
 <body>
 <main>
   <aside class="cover" aria-label="分享信息预览">
-    <img class="sky" id="cover" src="./assets/share/pine.jpg" alt="小橘猫和小棕熊的松林小屋贺卡">
+    <img class="sky" id="cover" src="./assets/share/pine-gift.jpg" alt="小橘猫和它的新年礼盒">
     <div class="paper">
       <strong id="recipient">送给你</strong>
       <p id="ink"></p>
-      <span id="signature">小橘猫和小熊</span>
+      <span id="signature">小橘猫</span>
     </div>
   </aside>
   <form id="editor" autocomplete="off">
@@ -156,9 +156,9 @@ body.sending{overflow:hidden}
         <path d="M3 23C7 12 12 9 24 5M13 11C10 6 11 4 12 2M7 16L3 9M9 17l10 2M19 7l6-5M18 9l8 2" fill="none" stroke="#accaae" stroke-width="2" stroke-linecap="round"/>
         <circle cx="23" cy="16" r="4" fill="#e86848"/><circle cx="15" cy="13" r="3.7" fill="#fb8b67"/><circle cx="18" cy="20" r="3.6" fill="#c84031"/>
       </svg>
-      森林里的新年礼物 <i></i> 2027
+      小橘猫的新年礼物 <i></i> 2027
     </div>
-    <h1>让小橘猫和小熊捎句话</h1>
+    <h1>让小橘猫捎句话</h1>
     <div class="pair">
       <label class="field"><span class="label">送给谁<small>选填，最多 10 字</small></span>
         <input type="text" id="to" placeholder="对方的昵称">
@@ -215,7 +215,7 @@ body.sending{overflow:hidden}
           <button type="button" id="posterMode" aria-pressed="true">祝福海报</button>
           <button type="button" id="qrMode" aria-pressed="false">单独二维码</button>
         </div>
-        <div class="chat"><img width="60" height="60" id="thumb" alt="" src="./assets/share/pine.jpg"><div><strong id="shareTitle"></strong><span id="shareDesc"></span></div></div>
+        <div class="chat"><img width="60" height="60" id="thumb" alt="" src="./assets/share/pine-gift.jpg"><div><strong id="shareTitle"></strong><span id="shareDesc"></span></div></div>
         <div id="instructions">
           <p><b>电脑制作</b>用微信扫码打开贺卡，点右上角「···」选择「发送给朋友」。</p>
           <p><b>手机制作</b>长按保存图片，发给朋友。对方在微信里长按识别二维码就能拆礼物。</p>
@@ -246,9 +246,9 @@ window.GIFT = {
     {id:'starlight', name:'八音盒里的雪'}
   ],
   wishes: [
-    ['小橘猫和小熊击了个掌，','把两份好运都送给你。'],
+    ['拆开礼物，原来是你呀！','新的一年也要一直在一起。'],
     ['新年第一声呼噜，','是小橘猫在祝你睡个好觉。'],
-    ['小熊把最甜的那罐蜂蜜，','留给了新一年的你。'],
+    ['森林里最甜的那罐蜂蜜，','留给新一年的你。'],
     ['愿你回家时灯亮着，','饭还热着，喜欢的人都在。'],
     ['想和你多见几面，','把「改天」圈在日历上。'],
     ['今年也一起散步吧，','从第一场雪走到花开。'],
@@ -275,9 +275,9 @@ window.GIFT = {
   function describe(params) {
     const to=name(params.get('to')), from=name(params.get('from'));
     const scene=safeScene(params.get('scene'));
-    const title='小橘猫和小熊给你拜年啦';
-    const desc=(to?to+'，':'')+(from?from+'托它们':'两位森林邮差')+'给你送来一份 2027 新年礼物，轻触礼盒亲手拆开。';
-    return {to,from,scene,title,desc,cover:'assets/share/'+scene+'.jpg'};
+    const title='小橘猫的新年礼物';
+    const desc=(to?to+'，':'')+(from?from+'送来了一份新年礼物。':'森林里来了一份新年礼物。')+'和小橘猫一起拆开，看看里面藏着什么。';
+    return {to,from,scene,title,desc,cover:'assets/share/'+scene+'-gift.jpg'};
   }
   function apply(params) {
     const {title,desc,cover}=describe(params);
@@ -2675,10 +2675,10 @@ var qrcode = function() {
     ctx.fillStyle='#ffe3a6';
     const font='"Songti SC","STSong","SimSun",serif';
     ctx.font='bold 52px '+font;
-    ctx.fillText(info.to?info.to+'，亲启':'森林里的新年礼物',57,1199,535);
+    ctx.fillText(info.to?info.to+'，亲启':'小橘猫的新年礼物',57,1199,535);
     ctx.font='40px '+font;
     ctx.fillStyle='#fff4db';
-    ctx.fillText('小橘猫和小熊给你拜年啦',57,1281,530);
+    ctx.fillText('猜猜礼盒里藏着什么？',57,1281,530);
     ctx.fillStyle='#f9d397';
     ctx.font='36px '+font;
     ctx.fillText(info.from?'—— '+info.from:'✦   新年快乐   ✦',57,1351,535);
@@ -2791,7 +2791,7 @@ var qrcode = function() {
       tile.innerHTML = '<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M3 6H5C11 6 13 18 18 18H21M18 15L21 18 18 21M3 18H5Q7 18 10 14M14 9Q16 6 18 6H21M18 3L21 6 18 9"/></svg>';
     } else {
       const img = document.createElement('img');
-      img.src = './assets/share/' + scene.id + '.jpg';
+      img.src = './assets/share/' + scene.id + '-gift.jpg';
       img.alt = '';
       tile.append(img);
     }
@@ -2830,7 +2830,7 @@ var qrcode = function() {
     const scene = editor.elements.namedItem('scene').value;
     const to = byId('to').value.trim(), from = byId('from').value.trim();
     byId('recipient').textContent = to ? '致 ' + to : '送给你';
-    byId('signature').textContent = from ? '—— ' + from : '小橘猫和小熊';
+    byId('signature').textContent = from ? '—— ' + from : '小橘猫';
     const pair = wish.value ? wishes[Number(wish.value) - 1] : null;
     byId('ink').textContent = pair ? pair.join('\n') : '有一句悄悄话，\n等你拆开才知道。';
     byId('wishText').textContent = pair ? pair.join('') : wish.options[0].text;
@@ -2846,7 +2846,7 @@ var qrcode = function() {
     info=GiftShare.describe(url.searchParams);
     const cover=byId('cover');
     if(cover.getAttribute('src')!==info.cover)cover.src=info.cover;
-    cover.alt='小橘猫和小棕熊的'+scenes.find(s=>s.id===info.scene).name+'贺卡';
+    cover.alt='小橘猫的'+scenes.find(s=>s.id===info.scene).name+'贺卡';
     byId('thumb').src=info.cover;
     byId('shareTitle').textContent=info.title;
     byId('shareDesc').textContent=info.desc;

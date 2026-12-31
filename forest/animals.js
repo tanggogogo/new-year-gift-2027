@@ -171,6 +171,14 @@ function makeFace(head,cat) {
     for(let i=-1;i<=1;i++){
       oval(head,earMat,.03+.08*i,.81,.025,.085,.129+.03*i,.075).rotation.z=-.62;
     }
+    const knot=group(head,.568,.636,.465);
+    knot.rotation.z=-.31;
+    const satin=mat(0xd62727,{roughness:.4});
+    for(const sign of [-1,1]){
+      oval(knot,satin,.13*sign,.012,0,.152,.103,.098).rotation.z=sign*.30;
+      oval(knot,satin,.093*sign,-.082,-.013,.066,.138,.054).rotation.z=sign*.41;
+    }
+    oval(knot,honey,0,.008,.078,.086);
   }
   return {eyes,ears,mouth,face};
 }
@@ -247,53 +255,94 @@ function friend(scene,cat) {
   const shadow=add(scene,new T.PlaneGeometry(2.45,.395),new T.MeshBasicMaterial({map:ao,transparent:true,depthWrite:false}),cat?-1.125:1.125,.043,-1.1);
   return {root,head,body,arms,feet,tail,strip,scarf,shadow,cat,...face};
 }
-function pose(r,t,elapsed,action){
+function pose(r,t,elapsed,action,parcel){
   const {root,head,body,feet,arms,ears,eyes,mouth,tail,strip,cat}=r,s=cat?1:-1;
   const age=action?.age??-999;
   const solo=action?.id===(cat?'cat':'bear')?age:-999;
-  const beat=Math.max(pulse(elapsed,530,1095,1300,2010),action?.id==='both'?pulse(age,0,490,695,1210):0);
-  const lifted=elapsed>=0?ease(elapsed/450):0;
-  const leap=elapsed>=0?limit((elapsed-(cat?370:445))/589):0;
+  const beat=Math.max(pulse(elapsed,2720,3270,3660,4260),action?.id==='both'?pulse(age,0,490,735,1210):0);
+  const lean=pulse(elapsed,0,325,610,865);
+  const lookUp=pulse(elapsed,460,794,980,1420)+pulse(elapsed,1740,2120,2250,2660);
+  const lookAtBox=1-ease((elapsed-2470)/500);
+  const hop=limit((elapsed-1780)/886);
+  const peek=ease((elapsed-666)/587);
+  const wait=pulse(elapsed,1160,1320,1580,1820);
+  const launch=pulse(elapsed,1490,1740,1770,1910);
+  const landing=pulse(elapsed,2580,2700,2730,2950);
+  const bearUp=.40*(1-hop)+4*hop*(1-hop)*1.59;
+  const catHop=limit((elapsed-1760)/494);
+  const jump=cat?4*catHop*(1-catHop)*.216:bearUp;
+  const boxShake=elapsed<0?Math.pow(.5+.5*sin(t*2.6),9):0;
+  const size=cat?1:.271+.423*peek+.306*ease((elapsed-2000)/542);
+  const final=ease((elapsed-1830)/797);
+  root.visible=cat||elapsed>667;
+  if(!cat){
+    r.shadow.visible=true;
+    r.shadow.position.x=1.025+.1*final;
+    r.shadow.material.opacity=1-.65*pulse(elapsed,2100,2350,2470,2630);
+    r.shadow.scale.x=1-.22*pulse(elapsed,2150,2360,2510,2680);
+    if(!root.visible)return;
+  }
   const waving=pulse(solo,0,250,1300,1740);
   const idle=t+(cat?0:1.93);
-  const periodic=pulse((idle*1000)%7600,3900,4370,5240,5800)*.75;
+  const periodic=elapsed>4400?pulse((idle*1000)%7600,3900,4370,5240,5800)*.75:0;
   const hello=Math.max(waving,periodic*(1-beat))*(1-beat);
   const bow=cat?0:waving*(.5-.5*cos(solo*.010))*(1-beat);
-  const crouch=pulse(elapsed,135,337,389,480);
-  const up=4*leap*(1-leap)*(cat?.266:.205);
+  const crouch=cat?lean*.51:launch*.83+landing*.8;
   const close=beat*(cat?.048:.029);
-  root.position.set(-s*(1.165-close),.026+up-crouch*.063,0);
-  root.rotation.z=s*(sin(idle*1.92)*.018-.026*beat+.025*hello);
-  r.shadow.material.opacity=1-up*1.53;r.shadow.scale.x=1+up*.34;
+  root.scale.set(size,size*(1-.055*crouch),size);
+  root.position.set(cat?-1.165+close+.107*lean:1.025+.14*final-close+.142*sin(hop*Math.PI),
+    .026+jump-crouch*.028,cat?0:-.14*(1-final)+.28*sin(hop*Math.PI));
+  root.rotation.z=s*(sin(idle*1.92)*.018-.026*beat+.025*hello)+(cat?-.084*lean+.05*lookUp:.12*sin(hop*tau));
+  if(cat){r.shadow.material.opacity=1-jump*1.53;r.shadow.scale.x=1+jump*.34}
   body.scale.y=.75+.014*sin(idle*3);
   head.position.y=(cat?1.792:1.88)+.023*sin(idle*3)-.08*crouch-.065*bow;
-  head.rotation.set(-.137*(1-lifted)+.046*sin(idle*1.67)+bow*.36-.055*beat,
-    s*(.115+(1-lifted)*.108+.077*sin(idle*1.44)+beat*.201-.12*hello),
-    s*(.044+.053*sin(idle*1.68)+.09*hello-.114*beat));
+  head.rotation.set(.046*sin(idle*1.67)+bow*.36-.055*beat+
+      (cat?.095*lookAtBox+.16*lean-.321*lookUp:-.11*wait-.146*sin(hop*tau)+.145*launch),
+    s*(.115+.077*sin(idle*1.44)+beat*.201-.12*hello+
+      (cat?.296*lookAtBox+.14*lean+.10*boxShake:.46*wait+.224*sin(hop*Math.PI))),
+    s*(.044+.053*sin(idle*1.68)+.09*hello-.114*beat)+
+      (cat?-.158*lean+.055*boxShake:.081*wait));
   ears.forEach((ear,i)=>{
     const a=i?1:-1;
     ear.rotation.z=-a*(cat?.29:.02)+a*(.11*beat+.16*Math.pow(Math.max(0,sin(idle*1.5+i)),18)*sin(idle*16));
   });
   const blink=Math.max(pulse((idle*1000)%3980,1050,1130,1154,1240),pulse((idle*1000)%7120,2060,2115,2140,2215));
-  const smile=beat>.82||bow>.48||waving>.8;
+  const smile=beat>.82||bow>.48||waving>.8||!cat&&hop>.22&&hop<.68;
   for(const eye of eyes){
     eye.iris.visible=!smile;eye.iris.scale.y=1-.96*blink;eye.happy.visible=smile;
   }
-  mouth.scale.y=.46+.46*beat+.49*hello+.13*sin(idle*2.6);
+  mouth.scale.y=.46+.46*beat+.49*hello+.13*sin(idle*2.6)+(cat?.62*lookUp:.42*sin(hop*Math.PI));
   tail.rotation.z=-.195-.23*sin(idle*2.51)-.16*waving;
-  strip.rotation.z=-.24*s+.092*sin(idle*2.44)+s*up;
+  strip.rotation.z=-.24*s+.092*sin(idle*2.44)+s*jump*.29;
   arms.forEach(({sign,paw,move},i)=>{
     const inner=sign===s;
     const clap=inner?beat:0;
     const wave=inner?0:hello;
     const shake=sin((waving?solo*.001:idle)*11.5);
     const x=.332+wave*(.466+shake*.14)+clap*(.616)+.014*cos(idle*2+i)*(1-clap);
-    const y=.838+.043*cos(idle*3+i*.85)+wave*(.719+.066*shake)+clap*(.839)+up*.86;
+    const y=.838+.043*cos(idle*3+i*.85)+wave*(.719+.066*shake)+clap*(.839);
     const z=.655+wave*.061+clap*.137;
-    move(vec(x*sign,y,z));
+    const hand=vec(x*sign,y,z);
+    const reach=cat&&inner?pulse(elapsed,20,362,646,998):0;
+    const grip=cat?0:pulse(elapsed,986,1236,1764,1945);
+    const flying=cat?0:pulse(elapsed,1780,2050,2360,2700);
+    if(reach>0){
+      // Track the actual moving lid corner in the kitten's local coordinates.
+      const target=root.worldToLocal(parcel.edge());
+      hand.lerp(target,reach);
+      hand.y+=.16*sin(Math.PI*reach);hand.z+=.17*sin(Math.PI*reach);
+    }
+    if(grip>0){
+      const top=parcel.root.localToWorld(vec(sign*.437,.49,.855));
+      hand.lerp(root.worldToLocal(top),grip);
+    }
+    if(flying>0)hand.lerp(vec(.98*sign,1.39,.61),flying);
+    move(hand);
     paw.rotation.set(1.61-1.63*(clap+wave),sign*(-.26+clap*.705),
       sign*(.28-.60*clap-wave*(.46+.41*shake)));
-    feet[i].rotation.x=-.285+.066*cos(idle*3+i)-up*.3;
+    paw.rotation.x-=1.92*reach+1.69*flying+1.14*grip;
+    paw.rotation.z-=sign*(.86*reach+.77*flying);
+    feet[i].rotation.x=-.285+.066*cos(idle*3+i)-jump*.25;
   });
 }
 class ForestPair {
@@ -302,7 +351,7 @@ class ForestPair {
     const renderer=this.renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
     renderer.setClearColor(0,0);
     const scene=this.scene=new T.Scene();
-    const camera=this.camera=new T.OrthographicCamera(-2.76,2.76,3.39,-.15,.1,30);
+    const camera=this.camera=new T.OrthographicCamera(-2.76,2.76,5.65,-.15,.1,30);
     camera.position.set(0,0,9);
     scene.add(new T.HemisphereLight(0xfff3df,0xffd1b0,1.35));
     for(const [col,intensity,x,y,z] of [[0xfff1d8,2.05,-4,6,5],[0xffdea9,2.31,1,4,-3],[0xe3f6ff,.6,3,.5,3]]){
@@ -311,15 +360,18 @@ class ForestPair {
     this.spot=new T.PointLight(0xffbe58,0,4.3,1.5);
     this.spot.position.set(0,2.37,1.54);scene.add(this.spot);
     this.buddies=[friend(scene,true),friend(scene,false)];
+    this.parcel=new window.Parcel(scene);
     this.resize();
   }
   resize(){
     const width=Math.min(1080,Math.max(1,Math.ceil(this.canvas.clientWidth*Math.min(2.5,devicePixelRatio||1))));
-    this.renderer.setSize(width,Math.round(width*3.54/5.52),false);
+    this.renderer.setSize(width,Math.round(width*5.80/5.52),false);
   }
   draw(t,elapsed,reduce=false,action=null){
-    for(const r of this.buddies)pose(r,reduce?.9:t/1000,reduce&&elapsed>=0?2500:elapsed,reduce?null:action);
-    this.spot.intensity=reduce?0:1.72*pulse(elapsed,360,590,1180,2030)+.82*pulse(action?.age??-1,0,470,597,1200);
+    const seconds=reduce?.9:t/1000,ms=reduce&&elapsed>=0?4500:elapsed;
+    this.parcel.pose(seconds,ms);
+    for(const r of this.buddies)pose(r,seconds,ms,reduce?null:action,this.parcel);
+    this.spot.intensity=reduce?0:1.15*pulse(elapsed,360,590,780,1150)+.72*pulse(elapsed,2640,3280,3700,4140)+.82*pulse(action?.age??-1,0,470,635,1200);
     this.renderer.render(this.scene,this.camera);
   }
 }

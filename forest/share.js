@@ -10,9 +10,9 @@
   function describe(params) {
     const to=name(params.get('to')), from=name(params.get('from'));
     const scene=safeScene(params.get('scene'));
-    const title='小橘猫和小熊给你拜年啦';
-    const desc=(to?to+'，':'')+(from?from+'托它们':'两位森林邮差')+'给你送来一份 2027 新年礼物，轻触礼盒亲手拆开。';
-    return {to,from,scene,title,desc,cover:'assets/share/'+scene+'.jpg'};
+    const title='小橘猫的新年礼物';
+    const desc=(to?to+'，':'')+(from?from+'送来了一份新年礼物。':'森林里来了一份新年礼物。')+'和小橘猫一起拆开，看看里面藏着什么。';
+    return {to,from,scene,title,desc,cover:'assets/share/'+scene+'-gift.jpg'};
   }
   function apply(params) {
     const {title,desc,cover}=describe(params);

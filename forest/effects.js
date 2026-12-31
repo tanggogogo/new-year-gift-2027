@@ -247,11 +247,11 @@
         };
       });
       // 左右两朵错峰盛开，接着在顶端和两侧补出三层花冠。
-      this.launch(.16, .20, .31, 0, .04, .56, 'willow');
-      this.launch(.82, .25, .28, 1, .17, .64, 'peony');
-      this.launch(.58, .105, .29, 0, .44, .76, 'ring');
-      this.launch(.105, .39, .24, 2, .98, .58, 'peony');
-      this.launch(.90, .15, .36, 3, 1.28, .71, 'willow');
+      this.launch(.16, .20, .31, 0, .44, .75, 'willow');
+      this.launch(.82, .25, .28, 1, .78, .76, 'peony');
+      this.launch(.58, .105, .29, 0, 1.12, .76, 'ring');
+      this.launch(.105, .39, .24, 2, 1.41, .58, 'peony');
+      this.launch(.90, .15, .36, 3, 1.68, .71, 'willow');
     }
 
     burst(x, y) {
@@ -457,9 +457,10 @@
       const { w, h, size, ctx } = this;
       const x = this.u * w, y = this.v * h;
       if (t < .86) {
-        this.glow(x, y, size * 2.1, .94 * (1 - t / .86) ** 2, 0);
-        this.glow(x, y, size * 1.65, .86 * (1 - t / .86), 1, size * .115);
-        this.glow(x, y, size * .42, (1 - t / .86), 2, size * 1.91);
+        const glint=unit(1-t/.47);
+        this.glow(x, y, size * 1.52, .61 * glint * glint, 0);
+        this.glow(x, y, size * 1.65, .86 * glint, 1, size * .115);
+        this.glow(x, y, size * .42, glint, 2, size * 1.91);
         for (const delay of [0, .12]) {
           const p = (t - delay) / .72;
           if (p < 0 || p > 1) continue;
@@ -473,14 +474,16 @@
         }
       }
       // 盒身落下时同步移动余辉，留一簇细小的星尘不断上升。
-      const base = y + ((this.restY || .71) * h - y) * ease((t - .1) / .85);
-      this.glow(x, base, size * .51, .35 + .07 * Math.sin(t * 3), 0, size * .31);
+      const drift=ease((t-1.28)/1.35);
+      const cx=x+(.5*w-x)*drift;
+      const base=y+((this.restY || .62)*h-y)*drift;
+      this.glow(cx, base, size * .41, .16 + .05 * Math.sin(t * 3), 0, size * .31);
       for (let i = 0; i < 23; ++i) {
         const p = (t * (.29 + i % 5 * .03) + i * .618) % 1;
         const dx = size * (Math.sin(t + i * 3.41 + 2 * p) * (.065 + p * .19));
         const dy = p * size * (.35 + i % 3 * .05);
         const r = (i % 4 === 0 ? 13 : 6) * (1 - p * .35);
-        this.glow(x + dx, base - dy, r, Math.min(1, t * 2) * Math.sin(p * Math.PI)*.69, i % 2, r, i % 4 === 0);
+        this.glow(cx + dx, base - dy, r, Math.min(1, t * 2) * Math.sin(p * Math.PI)*.52, i % 2, r, i % 4 === 0);
       }
       if (t >= 3.6) return;
       for (const f of this.flakes) {
@@ -579,7 +582,7 @@
       const reduced = this.motion.matches;
       const interval = reduced ? .06 : this.opened && this.time - this.start < 4 ? .014 : .03;
       if (this.last === null || dt >= interval) {
-        this.time += Math.min(.12, dt);
+        this.time += Math.min(.45, dt);
         this.last = ms;
         this.horizontal();
         this.ctx.clearRect(0, 0, this.w, this.h);

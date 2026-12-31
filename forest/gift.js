@@ -146,14 +146,20 @@ function makeBox(body,lid) {
   const trim=material(0xffdf85,.52,.23);
   const paper=new T.MeshBasicMaterial({map:foilPrint(),transparent:true,depthWrite:false});
   const baseH=1.34;
-  cuboid(body,scarlet,0,-.255,0,2,baseH,1.8,.036);
-  cuboid(body,trim,0,.416,0,1.99,.024,1.795,.012);
+  // Four separate walls let the bear emerge from behind the front edge.
+  cuboid(body,scarlet,0,-.879,0,1.98,.092,1.78);
+  for(const side of [-1,1]){
+    cuboid(body,scarlet,0,-.255,side*.863,2,baseH,.074,.024);
+    cuboid(body,scarlet,side*.963,-.255,0,.074,baseH,1.69,.022);
+    cuboid(body,trim,0,.416,side*.86,1.99,.024,.08,.012);
+    cuboid(body,trim,side*.962,.416,0,.075,.024,1.66,.012);
+  }
   const inner=texture(256,256,c=>{
     const g=c.createRadialGradient(128,128,5,128,128,159);
     g.addColorStop(0,'#fffef1');g.addColorStop(.58,'#fff7b7');g.addColorStop(1,'#ff9818');
     c.fillStyle=g;c.fillRect(0,0,256,256);
   });
-  const lightPlane=mesh(body,new T.PlaneGeometry(1.911,1.702),new T.MeshBasicMaterial({map:inner}),0,.430,0);
+  const lightPlane=mesh(body,new T.PlaneGeometry(1.92,1.712),new T.MeshBasicMaterial({map:inner}),0,-.21,0);
   lightPlane.rotation.x=-Math.PI/2;
   mesh(body,new T.PlaneGeometry(1.978,1.298),paper,0,-.254,.902);
   for(const s of [-1,1]){
@@ -215,55 +221,47 @@ function makeBox(body,lid) {
   return shade;
 }
 
-class GiftModel {
-  constructor(canvas) {
-    this.canvas=canvas;
-    this.renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
-    this.renderer.setClearColor(0x000000,0);
-    const scene=this.scene=new T.Scene();
-    scene.environment=studio();
-    const camera=this.camera=new T.PerspectiveCamera(27.5,1,.1,44);
-    camera.position.set(0,2.85,7.84);
-    camera.lookAt(0,.18,0);
-    this.group=new T.Group();
-    this.body=new T.Group();
-    this.lid=new T.Group();
-    scene.add(this.group);
-    this.group.add(this.body,this.lid);
-    this.shade=makeBox(this.body,this.lid);
-    scene.add(new T.HemisphereLight(0xfff6df,0x823954,.57));
-    const lamp=(color,intensity,x,y,z)=>{
-      const sun=new T.DirectionalLight(color,intensity);sun.position.set(x,y,z);scene.add(sun);
-    };
-    lamp(0xfff2de,2.27,-4,5,3);
-    lamp(0xffe1bc,.85,3,1,4);
-    lamp(0xffe5bf,2.1,1,4,-3);
-    this.glow=new T.PointLight(0xffb439,0,4,1.6);
-    this.glow.position.set(0,.75,.1);this.group.add(this.glow);
-    this.resize();
+class Parcel {
+  constructor(scene) {
+    const base=this.root=new T.Group(), hinge=this.hinge=new T.Group();
+    const body=this.body=new T.Group(),lid=this.lid=new T.Group();
+    scene.add(base);base.add(body,hinge);hinge.add(lid);
+    lid.position.set(-1.01,-.413,0);
+    this.shade=makeBox(body,lid);
+    const env=studio();
+    base.traverse(m=>{if(m.material?.isMeshStandardMaterial)m.material.envMap=env});
+    const glow=this.glow=new T.PointLight(0xffc460,0,2.6,1.7);
+    glow.position.set(0,.55,.43);base.add(glow);
+    const g=texture(128,128,(c,w,h)=>{
+      const fill=c.createRadialGradient(64,64,1,64,64,64);
+      fill.addColorStop(0,'#fffddc');fill.addColorStop(.27,'#ffe272b9');fill.addColorStop(1,'#ffac1700');
+      c.fillStyle=fill;c.fillRect(0,0,w,h);
+    });
+    const spark=this.light=new T.Sprite(new T.SpriteMaterial({map:g,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));
+    base.add(spark);spark.position.set(0,.60,.65);spark.scale.set(2.45,.82,1);
   }
-  resize(){
-    const pixels=Math.min(930,Math.ceil(this.canvas.clientWidth*Math.min(window.devicePixelRatio||1,2.5)));
-    this.renderer.setSize(pixels,pixels,false);
+  pose(sec,ms){
+    const step=x=>clamp(x)**2*(3-2*clamp(x));
+    const shake=ms<0?Math.pow(.5+.5*Math.sin(sec*2.6),9)*Math.sin(sec*22):0;
+    // The paw levers up the left edge while the opposite edge stays on the rim.
+    // After release the lid spins off on a short ballistic arc.
+    const lever=clamp((ms-404)/236),fly=clamp((ms-640)/720);
+    const fold=step((ms-2050)/465);
+    this.root.visible=ms<2515;
+    this.root.position.set(1.025+fold*.55,.99-fold*.87,-.07-fold*1.1);
+    this.root.rotation.set(.175,.225+fold*.61,-fold*.21);
+    this.root.scale.setScalar(.943*(1-fold));
+    this.hinge.position.set(1.01+1.50*fly,.413+fly*(3.78-3.86*fly)+.029*Math.abs(shake),-.8*fly);
+    this.hinge.rotation.set(-fly*.96,fly*1.0,-.34*lever**1.68-2.6*fly+.018*shake);
+    this.hinge.scale.setScalar(1-step((fly-.44)/.54));
+    this.hinge.visible=fly<.98;
+    this.shade.material.opacity=.58*(1-lever);
+    this.light.material.opacity=step((ms-401)/201)*(.85-.76*step((ms-701)/426));
+    this.glow.intensity=step((ms-415)/197)*(1.35-1.31*step((ms-640)/505));
   }
-  draw(t,elapsed,reduce=false){
-    const sec=reduce?0:t*.001, opening=elapsed>=0;
-    const lift=opening?clamp((elapsed-410)/800):0;
-    const charge=opening?Math.sin(Math.PI*clamp(elapsed/410)):0;
-    const settle=1-(1-lift)**3;
-    const noise=Math.sin(sec*65)*charge;
-    this.group.rotation.set(.026*Math.cos(sec*1.8)+.085*settle,-.51+.145*Math.sin(sec*1.06)+noise*.06-.17*settle,.025*Math.sin(sec*1.5)+noise*.035);
-    this.group.position.y=.055*Math.sin(sec*1.83)-charge*.085;
-    this.group.scale.set(1+.05*charge,1-.07*charge,1+.05*charge);
-    this.lid.visible=lift<.73;
-    this.lid.position.set(.9*lift,5.6*lift-2.7*lift*lift+.036*Math.abs(noise),.6*lift);
-    this.lid.rotation.set(-lift*1.85,lift*2,-lift*1.18+.032*noise);
-    if(lift>.18)this.lid.scale.setScalar(clamp(1-(lift-.18)*1.85));
-    else this.lid.scale.setScalar(1);
-    this.glow.intensity=lift>0?1.12+Math.sin(sec*2)*.38+7*(1-settle):0;
-    this.shade.material.opacity=(1-settle)*.62;
-    this.renderer.render(this.scene,this.camera);
+  edge(){
+    return this.lid.localToWorld(V(-1.06,.342,.57));
   }
 }
-window.GiftModel=GiftModel;
+window.Parcel=Parcel;
 })();
