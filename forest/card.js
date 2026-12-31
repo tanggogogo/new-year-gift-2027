@@ -31,9 +31,62 @@
   film.alt='';film.id='film';film.hidden=true;
   const viewport=document.createElement('div');
   viewport.className='sequence';viewport.append(film);pairLayer.append(viewport);
+  const reactions=new Image(),stage=document.createElement('div');
+  reactions.alt='';reactions.id='reaction-film';reactions.hidden=true;
+  stage.className='responses';stage.append(reactions);pairLayer.append(stage);
+  const poseIndex={ear:0,head:2,face:3,scarf:5,paw:6,belly:8,foot:9,tail:11,bow:11};
+  // Invert the orthographic projection. The same coordinates work with the
+  // prerendered actors and with a dynamically resized 3D canvas.
+  function hitAt(e){
+    if(!e?.detail)return null;
+    const r=pairLayer.getBoundingClientRect();
+    const x=((e.clientX-r.left)/r.width-.5)*5.52;
+    const y=5.65-(e.clientY-r.top)/r.height*5.8;
+    if(!Number.isFinite(x+y)||y<-.05||y>3.04)return null;
+    const actor=x<0?'cat':'bear',cat=actor==='cat';
+    if(!cat&&!opened)return null;
+    const dx=x-(cat?-1.165:1.165),a=Math.abs(dx),side=dx<0?-1:1;
+    const hit=(part,s=side)=>({actor,part,side:s});
+    // A paw or foot that has already left its rest position remains tappable.
+    if(pair){
+      const subject=pair.buddies[cat?0:1];
+      const near=(object,radius)=>{
+        const p=object.matrixWorld.elements;
+        return (x-p[12])**2+(y-p[13])**2<radius*radius;
+      };
+      for(const arm of subject.arms){
+        if(arm.paw.position.y>1.12&&near(arm.paw,.247))return hit('paw',arm.sign);
+      }
+      for(const [i,foot] of subject.feet.entries()){
+        if(foot.position.y>.4&&near(foot,.275))return hit('foot',i===0?-1:1);
+      }
+    }
+    if(cat&&dx<-.81&&y<1.43)return hit('tail',-1);
+    if(a>1.075)return null;
+    if(!cat&&dx>.32&&dx<.891&&y>2.285&&y<2.776)return hit('bow',1);
+    if(y>2.25&&a>.31)return hit('ear');
+    if(y>2.12)return hit('head');
+    if(y>1.316)return hit('face');
+    if(a>.84)return null;
+    if(y>1.042)return hit('scarf');
+    if(y<.52)return hit('foot');
+    if(a>=.157&&y>.624)return hit('paw');
+    return hit('belly');
+  }
+  function rememberHit(hit){
+    if(hit){
+      pairLayer.dataset.actor=hit.actor;pairLayer.dataset.part=hit.part;
+      pairLayer.dataset.side=String(hit.side);
+    }else{
+      delete pairLayer.dataset.actor;delete pairLayer.dataset.part;delete pairLayer.dataset.side;
+    }
+  }
   const loadPoses=()=>{
     if(!film.src&&!motion.matches&&!pair){
       film.fetchPriority='low';film.src=imagePath('unbox');
+    }
+    if((opened||action?.part)&&!reactions.src&&!motion.matches&&!pair){
+      reactions.fetchPriority='low';reactions.src=imagePath('reactions');
     }
   };
   setTimeout(loadPoses,650);
@@ -109,8 +162,18 @@
   // Never expose the bear while the card is still closed, even during a network stall.
   function fallback(elapsed,gesture){
     const useFilm=opened&&!motion.matches&&elapsed<4120&&film.complete&&film.naturalWidth>0;
+    const responding=!useFilm&&!motion.matches&&gesture?.part&&gesture.age<1350
+      &&reactions.complete&&reactions.naturalWidth>0;
     film.hidden=!useFilm;
-    staticPose.hidden=useFilm;
+    reactions.hidden=!responding;
+    staticPose.hidden=useFilm||responding;
+    if(responding){
+      const sided=['ear','face','paw','foot'].includes(gesture.part)&&gesture.side>0;
+      const frame=poseIndex[gesture.part]+Number(sided)+(gesture.id==='bear'?12:0)
+        +(opened?(Math.floor(gesture.age/286)%2)*24:48);
+      reactions.style.transform='translate('+(-(frame%6)*100/6)+'%,'+(-Math.floor(frame/6)*10)+'%)';
+      return;
+    }
     if(useFilm){
       const index=Math.max(0,steps.filter(ms=>ms<=elapsed).length-1);
       film.style.transform='translate('+(-(index%5)*20)+'%,'+(-Math.floor(index/5)*20)+'%)';
@@ -128,7 +191,7 @@
   function drawOnce(t=performance.now()){
     const elapsed=opened?Math.max(0,t-started):-1;
     if(action&&t-action.start>1920)action=null;
-    const gesture=action?{id:action.id,speaker:action.speaker,age:t-action.start}:null;
+    const gesture=action?{...action,age:t-action.start}:null;
     if(pair){
       try{pair.draw(t,elapsed,motion.matches,gesture);return}
       catch(_){pair=null;pairLayer.classList.remove('live');loadPoses()}
@@ -193,16 +256,25 @@
       });
     },motion.matches?0:delay);
   }
-  function converse(id,point){
+  function converse(id,point,hit=null){
     if(!opened){openGift();return}
     clearTimeout(questionTimer);
     const now=performance.now(),line=talk.next();
     const settled=motion.matches||now-started>=4110;
-    const clap=id==='both'||line.clap;
+    if(!settled)hit=null;
+    rememberHit(hit);
+    const clap=!hit&&(id==='both'||line.clap);
     // The speaking turn always advances, even while the bear is still emerging.
     // Never interrupt the unboxing pose or the first high-five to wave.
-    action={id:settled?(clap?'both':line.speaker):'voice',speaker:line.speaker,start:now};
+    action={id:settled?(hit?.actor||(clap?'both':line.speaker)):'voice',
+      speaker:line.speaker,part:hit?.part,side:hit?.side,start:now};
     if(settled&&clap)heart(500);
+    else if(hit){
+      if(hit.part==='scarf'||hit.part==='bow'){
+        const r=pairLayer.getBoundingClientRect();
+        sky?.burst(r.left+r.width*(hit.actor==='cat' ? .14 : .86),r.top+r.height*.24);
+      }
+    }
     else if(settled&&point)sky?.burst(point.x,point.y);
     else if(settled&&id){
       const bounds=pairLayer.getBoundingClientRect();
@@ -210,11 +282,15 @@
     }
     wake();
   }
-  for(const id of ['cat','both','bear','clap'])$(id).onclick=()=>converse(id==='clap'?'both':id);
+  for(const id of ['cat','both','bear','clap'])$(id).onclick=e=>{
+    const hit=id==='clap'?null:hitAt(e);
+    converse(id==='clap'?'both':id,null,hit);
+  };
   let launchTimer,afterTimer;
   function openGift(){
     if(opened)return;
-    opened=true;started=performance.now();
+    opened=true;started=performance.now();rememberHit(null);
+    clearTimeout(questionTimer);
     talk.show(0);
     action={id:'voice',speaker:'cat',start:started};
     questionTimer=setTimeout(talk.clear,1880);
@@ -225,7 +301,7 @@
       if(effect)effect.catch(()=>{});
     }
     play();
-    const preset=Number(params.get('wish')||(!params.has('scene')?'1':'0'))-1;
+    const preset=Number(params.get('wish')||'1')-1;
     chooseWish(preset);
     card.classList.add('opening');
     document.querySelector('.letter').setAttribute('aria-hidden','false');
@@ -263,13 +339,23 @@
   document.addEventListener('visibilitychange',endPress);
   touch.oncontextmenu=e=>e.preventDefault();
   touch.onclick=e=>{
-    if(!opened){openGift();return}
-    if(!long||!e.detail)converse(null,e.detail?{x:e.clientX,y:e.clientY}:null);
+    const hit=hitAt(e);
+    if(!opened){
+      if(hit?.actor==='cat'){
+        rememberHit(hit);
+        action={id:'cat',speaker:'cat',part:hit.part,side:hit.side,start:performance.now()};
+        talk.greet(hit.part);loadPoses();
+        clearTimeout(questionTimer);questionTimer=setTimeout(talk.clear,2300);
+        wake();return;
+      }
+      openGift();return;
+    }
+    if(!long||!e.detail)converse(null,e.detail?{x:e.clientX,y:e.clientY}:null,hit);
     long=false;
   };
   $('again').onclick=()=>{
     clearTimeout(launchTimer);clearTimeout(afterTimer);clearTimeout(heartTimer);clearTimeout(questionTimer);endPress();
-    action=null;long=false;pawArea.hidden=true;talk.reset();
+    action=null;long=false;pawArea.hidden=true;talk.reset();rememberHit(null);
     opened=false;started=-1;pausedByPage=false;long=false;
     audio.pause();cue.pause();shuffledFirst(random(tracks.filter(t=>t!==track)));
     card.classList.remove('opening');

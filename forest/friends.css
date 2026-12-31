@@ -9,6 +9,9 @@ body,.card{background-color:#032126}
 .sequence{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .sequence img{display:block;position:absolute;left:0;top:0;width:500%;height:500%;max-width:none}
 .pair-stage.live .sequence{display:none}
+.responses{position:absolute;bottom:0;width:100%;height:59%;pointer-events:none;overflow:hidden}
+.responses img{position:absolute;left:0;top:0;display:block;max-width:none;width:600%;height:1000%}
+.pair-stage.live .responses,.hello .wonder{display:none}
 .paw-actions{z-index:6;display:grid;grid-template-columns:41% 18% 41%;align-items:end}
 .paw-actions button{height:50%;border-radius:45%;pointer-events:auto;touch-action:manipulation}
 .paw-actions #both{height:38%}

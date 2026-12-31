@@ -167,11 +167,13 @@ function makeFace(head,cat) {
   for(const s of [-1,1]){
     stroke(muzzle,black,[[0,-.048,zz],[s*.04,-.084,zz],[s*.094,-.09,zz],[s*.134,-.057,zz-.008]],.014);
   }
+  let ribbon=null;
   if(!cat){
     for(let i=-1;i<=1;i++){
       oval(head,earMat,.03+.08*i,.81,.025,.085,.129+.03*i,.075).rotation.z=-.62;
     }
     const knot=group(head,.568,.636,.465);
+    ribbon=knot;
     knot.rotation.z=-.31;
     const satin=mat(0xd62727,{roughness:.4});
     for(const sign of [-1,1]){
@@ -180,7 +182,7 @@ function makeFace(head,cat) {
     }
     oval(knot,honey,0,.008,.078,.086);
   }
-  return {eyes,ears,mouth,face};
+  return {eyes,ears,mouth,face,ribbon,muzzle};
 }
 function makeArm(root,cat,sign,colour) {
   const upper=group(root,sign*.462,.95,.22);
@@ -224,9 +226,10 @@ function friend(scene,cat) {
   oval(strip,bright,0,-.211,.012,.153,.353,.086).rotation.z=.23;
   oval(strip,pearl,-.06,-.438,.016,.13,.026,.091).rotation.z=.22;
   for(let i=0;i<4;i++)oval(strip,bright,(i-1.5)*.061-.064,-.535,.024,.025,.075,.034).rotation.z=.23;
-  oval(scarf,honey,0,-.032,.719,.113);
-  stroke(scarf,mat(0x80461e),[[-.052,-.061,.816],[0,-.066,.833],[.052,-.061,.816]],.009);
-  oval(scarf,earth,0,-.082,.815,.019);
+  const bell=group(scarf,0,.071,.72);
+  oval(bell,honey,0,-.103,0,.113);
+  stroke(bell,mat(0x80461e),[[-.052,-.132,.096],[0,-.137,.113],[.052,-.132,.096]],.009);
+  oval(bell,earth,0,-.153,.095,.019);
   const arms=[],feet=[];
   for(const s of [-1,1]){
     const foot=group(root,s*(cat?.45:.485),.292,.37);
@@ -253,7 +256,7 @@ function friend(scene,cat) {
     c.fillStyle=g;c.fillRect(0,0,w,h);
   });
   const shadow=add(scene,new T.PlaneGeometry(2.45,.395),new T.MeshBasicMaterial({map:ao,transparent:true,depthWrite:false}),cat?-1.125:1.125,.043,-1.1);
-  return {root,head,body,arms,feet,tail,strip,scarf,shadow,cat,...face};
+  return {root,head,body,arms,feet,tail,strip,scarf,bell,shadow,cat,...face};
 }
 function pose(r,t,elapsed,action,parcel){
   const {root,head,body,feet,arms,ears,eyes,mouth,tail,strip,cat}=r,s=cat?1:-1;
@@ -263,6 +266,14 @@ function pose(r,t,elapsed,action,parcel){
   const voice=speaking?speech:0;
   const listen=speaking?0:speech;
   const solo=action?.id===(cat?'cat':'bear')?age:-999;
+  const part=solo>=0?action?.part:null;
+  const side=action?.side||-s;
+  const response=pulse(solo,0,205,855,1420);
+  const amount=name=>part===name?response:0;
+  const earTwitch=amount('ear'), pat=amount('head'), nuzzle=amount('face');
+  const chime=amount('scarf'), tickle=amount('belly'), kick=amount('foot');
+  const swish=amount('tail'), bowTie=amount('bow');
+  const tick=Math.sin(solo*.019),wiggle=sin(solo*.013);
   const beat=Math.max(pulse(elapsed,2720,3270,3660,4260),action?.id==='both'?pulse(age,0,490,735,1210):0);
   const lean=pulse(elapsed,0,325,610,865);
   const lookUp=pulse(elapsed,460,794,980,1420)+pulse(elapsed,1740,2120,2250,2660);
@@ -286,20 +297,23 @@ function pose(r,t,elapsed,action,parcel){
     r.shadow.scale.x=1-.22*pulse(elapsed,2150,2360,2510,2680);
     if(!root.visible)return;
   }
-  const waving=pulse(solo,0,250,1300,1740);
+  const waving=part&&part!=='paw'?0:pulse(solo,0,250,1220,1620);
   const idle=t+(cat?0:1.93);
   const periodic=elapsed>4400?pulse((idle*1000)%7600,3900,4370,5240,5800)*.75*(1-speech):0;
   const hello=Math.max(waving,periodic*(1-beat))*(1-beat);
-  const bow=cat?0:waving*(.5-.5*cos(solo*.008))*(1-beat)*.65;
+  const bow=(cat||part?0:waving*(.5-.5*cos(solo*.008))*.65)+pat*(.58-.39*cos(solo*.012));
   const crouch=cat?lean*.51:launch*.83+landing*.8;
   const close=beat*(cat?.048:.029);
   root.scale.set(size,size*(1-.055*crouch),size);
   root.position.set(cat?-1.165+close+.107*lean:1.025+.14*final-close+.142*sin(hop*Math.PI),
     .026+jump-crouch*.028,cat?0:-.14*(1-final)+.28*sin(hop*Math.PI));
   root.rotation.z=s*(sin(idle*1.92)*.018-.026*beat+.025*hello)+(cat?-.084*lean+.05*lookUp:.12*sin(hop*tau));
+  root.rotation.z+=tickle*.069*tick+chime*.079*wiggle+kick*.073*side;
+  root.position.y+=tickle*Math.abs(tick)*.112+kick*.074+swish*.087;
   if(cat){r.shadow.material.opacity=1-jump*1.53;r.shadow.scale.x=1+jump*.34}
-  body.scale.y=.75+.014*sin(idle*3);
-  head.position.y=(cat?1.792:1.88)+.023*sin(idle*3)-.08*crouch-.065*bow;
+  body.scale.y=.75+.014*sin(idle*3)+tickle*.072*tick;
+  head.position.y=(cat?1.792:1.88)+.023*sin(idle*3)-.08*crouch-.101*bow+.04*earTwitch;
+  head.position.x=.087*side*nuzzle+.032*tickle*wiggle;
   head.rotation.set(.046*sin(idle*1.67)+bow*.36-.055*beat+
       (cat?.095*lookAtBox+.16*lean-.321*lookUp:-.11*wait-.146*sin(hop*tau)+.145*launch),
     s*(.115+.077*sin(idle*1.44)+beat*.201-.12*hello+
@@ -311,29 +325,48 @@ function pose(r,t,elapsed,action,parcel){
     head.rotation.x+=voice*.057*sin(age*.016)+listen*.058*sin(age*.009);
     head.rotation.z+=s*.053*listen;
   }
+  head.rotation.z+=side*(-.28*earTwitch+.22*nuzzle-.175*bowTie)+.10*tickle*wiggle;
+  head.rotation.y+=side*(.19*earTwitch+.25*nuzzle*wiggle)+.32*bowTie*wiggle-.54*swish;
+  head.rotation.x-=nuzzle*.13+tickle*.27+kick*.12+bowTie*.11;
+  r.muzzle.position.z=(cat?.739:.744)+.027*nuzzle;
+  r.bell.rotation.z=chime*.98*sin(solo*.019);
+  r.bell.scale.setScalar(1+chime*.36);
+  r.scarf.rotation.z=(cat?.09:-.074)+.165*chime*wiggle;
+  if(r.ribbon){
+    r.ribbon.rotation.z=-.31+bowTie*.55*sin(solo*.020);
+    r.ribbon.scale.setScalar(1+bowTie*.45);
+  }
   ears.forEach((ear,i)=>{
     const a=i?1:-1;
     ear.rotation.z=-a*(cat?.29:.02)+a*(.11*beat+.16*Math.pow(Math.max(0,sin(idle*1.5+i)),18)*sin(idle*16));
+    ear.rotation.z+=a*(a===side?1:.28)*earTwitch*(.53*tick-.10)-a*.34*pat;
+    ear.rotation.x=earTwitch*(a===side?.44:.1)*wiggle;
+    ear.position.y=(cat?.53:.61)+(a===side?.095:.02)*earTwitch*(.5+.5*tick);
   });
   const blink=Math.max(pulse((idle*1000)%3980,1050,1130,1154,1240),pulse((idle*1000)%7120,2060,2115,2140,2215));
-  const smile=beat>.82||bow>.48||waving>.8||!cat&&hop>.22&&hop<.68;
-  for(const eye of eyes){
-    eye.iris.visible=!smile;eye.iris.scale.y=1-.96*blink;eye.happy.visible=smile;
-  }
+  const smile=beat>.82||bow>.48||waving>.8||!cat&&hop>.22&&hop<.68||tickle>.31||nuzzle>.46||kick>.64;
+  eyes.forEach((eye,i)=>{
+    const closed=smile||((i?1:-1)===side&&(earTwitch>.82||bowTie>.57));
+    eye.iris.visible=!closed;eye.iris.scale.y=1-.96*blink;eye.happy.visible=closed;
+  });
   const chatter=.24+.85*Math.abs(sin(age*.017)*.79+sin(age*.011)*.21);
   const idleMouth=.46+.46*beat+.49*hello+.13*sin(idle*2.6)+(cat?.62*lookUp:.42*sin(hop*Math.PI));
-  mouth.scale.y=idleMouth*(1-voice)+chatter*voice;
-  tail.rotation.z=-.195-.23*sin(idle*2.51)-.16*waving;
-  strip.rotation.z=-.24*s+.092*sin(idle*2.44)+s*jump*.29;
+  mouth.scale.y=idleMouth*(1-voice)+chatter*voice+.37*tickle;
+  tail.rotation.z=-.195-.23*sin(idle*2.51)-.16*waving+swish*(-.53+.43*wiggle)-.15*tickle;
+  strip.rotation.z=-.24*s+.092*sin(idle*2.44)+s*jump*.29+chime*.41*wiggle;
   arms.forEach(({sign,paw,move},i)=>{
     const inner=sign===s;
     const clap=inner?beat:0;
-    const wave=inner?0:hello;
+    const wave=part==='paw'?(sign===side?hello:0):inner?0:hello;
     const shake=sin((waving?solo*.001:idle)*11.5);
     const x=.332+wave*(.466+shake*.14)+clap*(.616)+.014*cos(idle*2+i)*(1-clap);
     const y=.838+.043*cos(idle*3+i*.85)+wave*(.719+.066*shake)+clap*(.839);
     const z=.655+wave*.061+clap*.137;
     const hand=vec(x*sign,y,z);
+    if(nuzzle&&sign===side)hand.lerp(vec(.47*sign,1.49+.064*wiggle,.82),nuzzle);
+    if(tickle)hand.lerp(vec(sign*.232,.681+.061*tick,.621),tickle);
+    if(chime)hand.lerp(vec(sign*.32,1.04+.066*sign*wiggle,.768),chime);
+    if(kick)hand.lerp(vec(sign*.65,.99,.59),kick);
     const reach=cat&&inner?pulse(elapsed,20,362,646,998):0;
     const grip=cat?0:pulse(elapsed,986,1236,1764,1945);
     const flying=cat?0:pulse(elapsed,1780,2050,2360,2700);
@@ -351,9 +384,13 @@ function pose(r,t,elapsed,action,parcel){
     move(hand);
     paw.rotation.set(1.61-1.63*(clap+wave),sign*(-.26+clap*.705),
       sign*(.28-.60*clap-wave*(.46+.41*shake)));
-    paw.rotation.x-=1.92*reach+1.69*flying+1.14*grip;
+    paw.rotation.x-=1.92*reach+1.69*flying+1.14*grip+(sign===side?1.08*nuzzle:0);
     paw.rotation.z-=sign*(.86*reach+.77*flying);
-    feet[i].rotation.x=-.285+.066*cos(idle*3+i)-jump*.25;
+    const step=kick*(sign===side?.78+.22*wiggle:.25-.25*wiggle);
+    feet[i].rotation.x=-.285+.066*cos(idle*3+i)-jump*.25+.62*step;
+    feet[i].position.y=.292+.238*step;
+    feet[i].position.z=.37+.266*step;
+    feet[i].rotation.z=-sign*step*.42;
   });
 }
 class ForestPair {
