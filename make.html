@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071732">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="./assets/closed.webp">
+<title>写一份新年祝福 · 2027</title>
+<link rel="stylesheet" href="./send.css">
+<style>
+@font-face{font-family:Year;src:url("./assets/vendor/numbers.woff2") format("woff2");font-display:swap}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f6f5f1;--dim:#aebed7;--gold:#ffda99;--line:#334866;--well:#0c1c38}
+body{margin:0;min-height:100vh;min-height:100svh;display:grid;align-items:center;background:radial-gradient(ellipse at 20% 18%,#1c3663,transparent 62%),#061226;color:var(--ink);font:15px/1.6 "PingFang SC","Microsoft YaHei",sans-serif}
+main{width:min(100%,984px);margin:auto;padding:36px 24px 42px;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,4.3fr);gap:clamp(32px,5vw,64px);align-items:center}
+.cover{position:relative;isolation:isolate;overflow:hidden;align-self:stretch;min-height:520px;border-radius:22px;background:#061536;box-shadow:inset 0 0 0 1px #fbd99730,0 12px 50px #0003}
+.sky,.cover:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.cover:after{content:"";z-index:-1;background:linear-gradient(#0000 50%,#030d220a 70%,#050d22e6)}
+.paper{position:absolute;top:12%;left:0;right:0;text-align:center;font:18px/1.5 "Songti SC",SimSun,serif;letter-spacing:.06em;color:#ffefd0;text-shadow:0 2px 8px #0008}
+.year{display:block;margin:12px 0 4px;font:normal clamp(82px,9vw,110px)/1 Year,Georgia,serif;color:var(--gold);letter-spacing:.035em}
+.greeting{font-size:27px;letter-spacing:.34em;padding-left:.34em}
+.box{position:absolute;left:50%;top:57%;width:62%;transform:translate(-50%,-50%) rotate(-5deg);filter:drop-shadow(0 15px 23px #0a112a80)}
+.signature{position:absolute;left:0;right:0;bottom:6%;text-align:center;color:#ffedc8;letter-spacing:.14em;text-shadow:0 1px 4px #081024}
+h1{margin:0 0 23px;font:600 clamp(25px,3vw,30px)/1.35 "Songti SC","SimSun",serif;letter-spacing:.06em}
+h1:after{content:"✦";display:inline-block;color:var(--gold);font:normal 18px Georgia;margin-left:11px;vertical-align:top}
+p,fieldset,legend{margin:0;padding:0;border:0}
+fieldset,form,.pair>*{min-width:0}
+.pair,.buttons{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field,fieldset{display:block;margin-bottom:16px}
+legend,.label{display:block;margin-bottom:6px;color:#ecf1fc;font-size:14px}
+.label small{font-size:12px;color:var(--dim);margin-left:8px}
+input,select,button,textarea{font:inherit;color:inherit}
+input:not([type=radio]),.select,textarea{background:var(--well);width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 14px;font-size:16px;line-height:1.48}
+input::placeholder{color:#8fa0bd;font-size:14px}
+input:focus-visible,button:focus-visible,a:focus-visible,textarea:focus-visible,.select:focus-within,.scene input:focus-visible+.tile{outline:2px solid var(--gold);outline-offset:3px}
+#scenes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.scene{position:relative;cursor:pointer;min-width:0;text-align:center;line-height:1.35;color:var(--dim);font-size:13px}
+.scene input,.select select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0;z-index:1}
+.tile{display:grid;place-items:center;position:relative;height:clamp(76px,9.5vw,102px);background:linear-gradient(130deg,#253b62,#0c1d38);border-radius:10px;overflow:hidden;margin-bottom:6px;box-shadow:0 0 0 1px var(--line)}
+.tile img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 86%}
+.scene input:checked+.tile{box-shadow:0 0 0 2px var(--gold)}
+.scene input:checked~span{color:var(--gold)}
+.scene input:checked+.tile:after{content:"✓";position:absolute;right:5px;top:5px;width:19px;line-height:19px;text-align:center;border-radius:50%;background:var(--gold);color:#162644;font-size:13px;font-weight:bold}
+.select{position:relative;display:block;min-height:47px;padding-right:38px;white-space:pre-line}
+.select:after{content:"";position:absolute;width:7px;height:7px;right:17px;top:calc(50% - 6px);transform:rotate(45deg);border:solid var(--gold);border-width:0 1.5px 1.5px 0}
+select{font-size:16px}
+option{color:var(--ink);background:var(--well)}
+#address{margin-top:18px}
+#address[hidden],#manual[hidden]{display:none}
+#help,.note,#status{font-size:13px;color:var(--dim);line-height:1.6;margin-top:6px}
+#base[aria-invalid=true]{border-color:#ffac98}
+#base[aria-invalid=true]+#help{color:#ffb7a7}
+.buttons{margin-top:24px;grid-template-columns:1fr 1.45fr}
+.buttons>*{display:flex;justify-content:center;align-items:center;gap:8px;min-height:50px;border-radius:999px;text-decoration:none;cursor:pointer;font-size:16px;font-weight:600}
+#preview{background:transparent;border:1px solid #c7af81;color:var(--gold)}
+#copy{background:linear-gradient(108deg,#ffe7af,#f3bf75);color:#102041;border:0}
+#copy:disabled{opacity:.5;cursor:default}
+.buttons>*:active{transform:translateY(1px)}
+#status:not(:empty){margin-top:12px;color:var(--gold)}
+.note{margin-top:12px}
+textarea{margin-top:10px;resize:vertical;overflow-wrap:anywhere;user-select:text}
+@media(max-width:760px){
+  body{display:block}
+  main{display:block;max-width:560px;padding:20px 20px calc(28px + env(safe-area-inset-bottom))}
+  .cover{min-height:0;height:146px;margin-bottom:22px;border-radius:16px}
+  .sky{object-position:50% 67%}
+  .cover:after{background:linear-gradient(90deg,#071631e8,#07163188 55%,#0716311a)}
+  .paper,.signature{text-align:left;left:20px;right:auto;font-size:14px;letter-spacing:.035em}
+  .paper{top:16px}
+  .year{font-size:58px;margin:3px 0}
+  .greeting{display:none}
+  .box{top:49%;right:1%;left:auto;width:min(42%,158px);transform:translateY(-50%) rotate(-5deg)}
+  .signature{bottom:14px}
+  h1{margin-bottom:18px;font-size:24px}
+  .pair,.buttons{gap:10px}
+  #scenes{gap:8px}
+  .tile{height:clamp(68px,22vw,104px)}
+  .scene{font-size:12px}
+  .label small{margin-left:5px}
+}
+@media(max-width:359px){
+  main{padding-left:14px;padding-right:14px}
+  .paper,.signature{left:12px;font-size:13px}
+  #scenes{gap:6px}
+  .label small{font-size:11px}
+  .buttons>*{font-size:15px;gap:4px}
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="cover" aria-hidden="true">
+    <img class="sky" id="cover" src="./assets/scenes/snow.webp" alt="">
+    <div class="paper"><span id="recipient">送给你</span><span class="year">2027</span><span class="greeting">新年快乐</span></div>
+    <img class="box" src="./assets/closed.webp" alt="">
+    <img class="maker-guest maker-tutu" src="./assets/tutu.webp" alt="">
+    <img class="maker-guest maker-pig" src="./assets/gg.webp" alt="">
+    <span class="signature" id="signature">✦</span>
+  </div>
+  <form id="editor" autocomplete="off">
+    <h1>写一份新年祝福</h1>
+    <div class="pair">
+      <label class="field"><span class="label">送给谁<small>选填，最多 10 字</small></span>
+        <input type="text" id="to" placeholder="对方的昵称">
+      </label>
+      <label class="field"><span class="label">署名<small>选填，最多 10 字</small></span>
+        <input type="text" id="from" placeholder="你的昵称">
+      </label>
+    </div>
+    <fieldset>
+      <legend>选一个新年场景</legend>
+      <div id="scenes"></div>
+    </fieldset>
+    <label class="field">
+      <span class="label">祝福语</span>
+      <span class="select"><span id="wishText" aria-hidden="true"></span>
+        <select id="wish"><option value="">随机送上一句祝福</option></select>
+      </span>
+    </label>
+    <label class="field">
+      <span class="label">第一首音乐</span>
+      <span class="select"><span id="musicText" aria-hidden="true"></span>
+        <select id="music"><option value="">随机播放</option></select>
+      </span>
+    </label>
+    <div id="address" hidden>
+      <label class="label" for="base">贺卡的公开网址<small>仅预览可留空</small></label>
+      <input type="url" id="base" inputmode="url" placeholder="https://你的项目名.pages.dev/" autocapitalize="off" spellcheck="false" aria-describedby="help">
+      <p id="help"></p>
+    </div>
+    <aside class="sample" aria-label="分享信息预览">
+      <img id="thumb" alt="贺卡封面" width="64" height="64" src="./assets/share/duo.jpg">
+      <div><strong id="shareTitle"></strong><span id="shareDesc"></span></div>
+    </aside>
+    <p class="sampleNote">分享信息预览 · 微信中的封面和标题以实际显示为准</p>
+    <div class="buttons">
+      <a id="preview" target="_blank" rel="noopener noreferrer" href="./index.html">
+        <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 12Q12 -4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3.5"/></svg>预览礼盒
+      </a>
+      <button type="button" id="sendGift" aria-controls="sender" aria-haspopup="dialog">
+        <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 13v4h3v4h5M20 13v3h2M13 21h1"/></svg>生成分享码
+      </button>
+    </div>
+    <p class="note">称呼和署名会写进链接，收到或转发链接的人都能看到。</p>
+    <noscript>请启用浏览器的 JavaScript 功能后制作贺卡。</noscript>
+  </form>
+</main>
+<div id="sender" hidden>
+  <section id="sheet" role="dialog" aria-modal="true" aria-labelledby="sendTitle">
+    <header><h2 id="sendTitle">把礼物送给朋友</h2>
+      <button id="exit" type="button" aria-label="关闭"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
+    </header>
+    <div class="sendGrid">
+      <div class="artPane">
+        <img id="poster" alt="贺卡海报，底部含专属二维码" hidden>
+        <img id="qrImage" alt="微信扫码打开贺卡" hidden>
+      </div>
+      <div class="directions">
+        <div class="modes" aria-label="切换分享图">
+          <button type="button" id="posterMode" aria-pressed="true">祝福海报</button>
+          <button type="button" id="qrMode" aria-pressed="false">单独二维码</button>
+        </div>
+        <div id="instructions">
+          <p><b>电脑制作</b>用手机微信扫一扫，打开礼盒页面，点右上角「···」选择「发送给朋友」。</p>
+          <p><b>手机制作</b>长按保存图片，发图给好友。对方长按识别二维码就能拆礼盒。</p>
+          <p class="secondary">想让好友直接点开，可以复制链接发送。微信可能将它显示为普通网址。</p>
+        </div>
+        <div class="actions">
+          <a id="saveArt" download="2027-gift.png">保存海报</a>
+          <button type="button" id="copy" disabled>
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M8 9L13 4A5 5 0 0 1 20 11L16 15M16 15L11 20A5 5 0 0 1 4 13L8 9M8 16L16 8"/></svg>复制祝福链接
+      </button>
+        </div>
+        <p id="status" role="status"></p>
+        <textarea id="manual" readonly hidden rows="3" aria-label="手动复制祝福链接" spellcheck="false"></textarea>
+      </div>
+    </div>
+  </section>
+</div>
+<script src="./choices.js"></script>
+<script src="./share.js"></script>
+<script src="./assets/vendor/qrcode.js"></script>
+<script src="./qr.js"></script>
+<script src="./poster.js"></script>
+<script>
+(() => {
+  'use strict';
+  const byId = id => document.getElementById(id);
+  const editor = byId('editor'), base = byId('base'), copy = byId('copy');
+  const wish = byId('wish'), music = byId('music'), manual = byId('manual');
+  const status = byId('status');
+  if (!window.GIFT) {
+    status.textContent = '没有找到贺卡选项，请确认 choices.js 和本页在同一文件夹里。';
+    return;
+  }
+  const {scenes, wishes, tracks} = window.GIFT;
+  for (const scene of scenes.concat({id:'random',name:'随机'})) {
+    const label = document.createElement('label');
+    label.className = 'scene';
+    const radio = document.createElement('input');
+    radio.type = 'radio';
+    radio.name = 'scene';
+    radio.value = scene.id;
+    radio.checked = scene.id === 'duo';
+    const tile = document.createElement('span');
+    tile.className = 'tile';
+    tile.setAttribute('aria-hidden', 'true');
+    if (scene.id === 'random') {
+      tile.innerHTML = '<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M3 6H5C11 6 13 18 18 18H21M18 15L21 18 18 21M3 18H5Q7 18 10 14M14 9Q16 6 18 6H21M18 3L21 6 18 9"/></svg>';
+    } else {
+      const img = document.createElement('img');
+      img.src = './assets/share/' + scene.id + '.jpg';
+      img.alt = '';
+      tile.append(img);
+    }
+    const text = document.createElement('span');
+    text.textContent = scene.name;
+    label.append(radio, tile, text);
+    byId('scenes').append(label);
+  }
+  wishes.forEach((pair, i) => wish.add(new Option(pair.join(''), String(i + 1))));
+  tracks.forEach(track => music.add(new Option(track.name, track.id)));
+
+  function publicSite(value) {
+    if (!/^https:\/\/[^/]/i.test(value) || /[\s\\\u0000-\u001f\u007f]/.test(value)) return null;
+    let site;
+    try { site = new URL(value); } catch { return null; }
+    const host = site.hostname;
+    if (site.protocol !== 'https:' || site.username || site.password ||
+        !/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]+$/i.test(host) ||
+        /\.(?:local|localhost|internal|lan|home|test|invalid|example)$/i.test(host)) return null;
+    site.search = '';
+    site.hash = '';
+    if (!/\/(?:(?:index|make|kid|pig|snow|lake)(?:\.html)?)?$/i.test(site.pathname)) site.pathname += '/';
+    return new URL('index.html', site);
+  }
+
+  const hosted = publicSite(new URL('index.html', location.href).href);
+  byId('address').hidden = Boolean(hosted);
+  let shareURL = '',info;
+  function update(event) {
+    if (event && event.isComposing) return;
+    for (const id of ['to','from']) {
+      const box = byId(id);
+      const chars = Array.from(box.value);
+      if (chars.length > 10) box.value = chars.slice(0, 10).join('');
+    }
+    const scene = editor.elements.namedItem('scene').value;
+    const to = byId('to').value.trim(), from = byId('from').value.trim();
+    byId('recipient').textContent = to ? '致 ' + to : '送给你';
+    byId('signature').textContent = from ? '— ' + from : '✦';
+    const cover = byId('cover');
+    cover.parentElement.dataset.style=scene;
+    const next = './assets/scenes/' + (['random','duo'].includes(scene) ? 'snow' : scene) + '.webp';
+    if (cover.getAttribute('src') !== next) cover.src = next;
+    byId('wishText').textContent = wish.value ? wishes[Number(wish.value) - 1].join('') : wish.options[0].text;
+    byId('musicText').textContent = music.options[music.selectedIndex].text;
+    status.textContent = '';
+    manual.hidden = true;
+    manual.value = '';
+    const url = new URL(GiftShare.entry(scene), location.href);
+    for (const [key, value] of [['scene',scene],['to',to],['from',from],['wish',wish.value],['music',music.value]]) {
+      if (value) url.searchParams.set(key, value);
+    }
+    byId('preview').href = url.href;
+    info=GiftShare.describe(url.searchParams);
+    byId('thumb').src=info.cover;
+    byId('shareTitle').textContent=info.title;
+    byId('shareDesc').textContent=info.desc;
+    const entered = base.value.trim();
+    const target = hosted || publicSite(entered);
+    const invalid = !target && entered !== '';
+    base.setAttribute('aria-invalid', String(invalid));
+    byId('help').textContent = invalid ? '请填写以 https:// 开头的公开域名网址。' :
+      target ? '复制前请确认贺卡已发布到这个网址。' : '现在可在本机预览。发布后粘贴网站首页网址，即可复制链接。';
+    shareURL = '';
+    if (target) {
+      const shared = new URL(GiftShare.entry(scene),target);
+      shared.search = url.search;
+      shareURL = shared.href;
+    }
+    copy.disabled = !shareURL;
+  }
+  editor.addEventListener('submit', e => e.preventDefault());
+  for (const type of ['input', 'change', 'compositionend']) editor.addEventListener(type, update);
+  window.addEventListener('pageshow', update);
+  byId('sendGift').onclick=()=>{
+    if(!shareURL){
+      byId('help').textContent='请先输入部署后的 HTTPS 网址。本地文件路径无法供朋友扫码打开。';
+      base.setAttribute('aria-invalid','true');
+      base.focus();return;
+    }
+    openGiftSender(shareURL,info);
+  };
+  copy.addEventListener('click', async () => {
+    const link = shareURL;
+    if (!link) return;
+    try {
+      await navigator.clipboard.writeText(link);
+      if (link === shareURL) {
+        status.textContent = '链接已复制，粘贴到微信里就能送出。';
+        manual.hidden = true;
+      }
+    } catch {
+      if (link !== shareURL) return;
+      status.textContent = '请长按下方链接复制，或在电脑上按 Ctrl+C / ⌘C。';
+      manual.value = link;
+      manual.hidden = false;
+      manual.focus();
+      manual.select();
+    }
+  });
+  update();
+})();
+</script>
+</body>
+</html>

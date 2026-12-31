@@ -1,0 +1,60 @@
+/* The reveal keeps the letter, the flying guests and the box on separate planes. */
+.card[data-scene=duo],.card[data-scene=kid],.card[data-scene=pig]{
+  --center:46%;--rest:77%;--size:min(calc(var(--sw)*.82),calc(var(--vh)*36),510px)
+}
+.friends{position:absolute;z-index:3;inset:0;margin:auto;width:min(var(--sw),810px);height:100%;pointer-events:none}
+.guest{position:absolute;display:none;transform:translate(-50%,-50%);width:min(45%,calc(21 * var(--vh)));aspect-ratio:1;top:69%;left:24%;transition:top .68s .24s,left .72s .18s,width .63s .24s}
+.gesture,.guest img{display:block;width:100%;height:100%;object-fit:contain}
+.gesture{position:relative;filter:drop-shadow(0 6px 6px #03081771) drop-shadow(0 -2px 9px #ffe7a42e)}
+.tutu .gesture{animation:sail 3.7s ease-in-out infinite}
+.piggy{left:76%;top:69%;width:min(42%,calc(19 * var(--vh)))}
+.piggy .gesture{animation:bounce 2.7s ease-in-out infinite}
+.gesture i{left:86%;top:38%;position:absolute;transform:translate(-50%,-50%);width:25%;aspect-ratio:1;background:radial-gradient(closest-side,#fffddc,#ffbd3488 24%,#ffbc3400);filter:drop-shadow(0 0 6px #ffd56c);animation:twinkle 2.25s infinite}
+.piggy .gesture i{left:24%;top:44%;animation-delay:.9s}
+.gesture i::before,.gesture i::after{content:'';position:absolute;top:0;left:46%;width:8%;height:100%;border-radius:100%;background:linear-gradient(transparent,#fff 45% 55%,transparent)}
+.gesture i::after{transform:rotate(90deg)}
+[data-scene=duo] .guest,[data-scene=kid] .tutu,[data-scene=pig] .piggy{display:block}
+.card[data-scene=duo] .intro,.card[data-scene=kid] .intro,.card[data-scene=pig] .intro{top:19%}
+.card[data-scene=duo] .letter,.card[data-scene=kid] .letter,.card[data-scene=pig] .letter{top:30.5%}
+[data-scene=kid] .tutu{left:27%;width:min(58%,calc(25 * var(--vh)))}
+[data-scene=pig] .piggy{left:71%;width:min(53%,calc(23 * var(--vh)))}
+.card.opening .tutu{top:65%;left:25%;width:min(49%,calc(21 * var(--vh)))}
+.card.opening .piggy{top:65%;left:76%;width:min(46%,calc(20 * var(--vh)))}
+.card.opening[data-scene=kid] .tutu{left:47%;top:64%;width:min(61%,calc(25 * var(--vh)))}
+.card.opening[data-scene=pig] .piggy{left:50%;top:63.5%;width:min(57%,calc(22 * var(--vh)))}
+.opening .tutu .gesture{animation:soar 1.8s both,sail 3.1s 1.8s ease-in-out infinite}
+.opening .piggy .gesture{animation:hop 1.6s both,bounce 2.8s 1.6s ease-in-out infinite}
+.card[data-scene=duo] .flash,.card[data-scene=kid] .flash,.card[data-scene=pig] .flash{z-index:3}
+#scene-list{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+#scene-list button{grid-column:span 2;aspect-ratio:1;width:100%;height:auto;min-height:0}
+#scene-list button:nth-child(n+4){grid-column:span 3;aspect-ratio:1}
+#scene-list button span{padding:23px 0 8px;text-align:center;letter-spacing:.02em;font-size:14px;text-shadow:0 1px 6px #02091d}
+#scene-list [aria-pressed=true]:after{top:4px;right:4px;width:19px;line-height:19px;font-size:13px}
+@keyframes sail{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4%) rotate(-3deg)}}
+@keyframes bounce{0%,100%{transform:translateY(0)}46%{transform:translateY(-4.5%) rotate(2deg)}}
+@keyframes twinkle{0%,100%{opacity:.45;transform:translate(-50%,-50%) scale(.48)}47%{opacity:1;transform:translate(-50%,-50%) scale(1.22)}}
+@keyframes soar{
+  0%{transform:none}
+  19%{transform:translate(-5%,9%) rotate(-7deg);animation-timing-function:cubic-bezier(.08,.5,.48,1)}
+  50%{transform:translate(8%,-32%) rotate(6deg)}
+  80%{transform:translate(2%,4%) rotate(-1deg)}
+  100%{transform:none}
+}
+@keyframes hop{
+  0%{transform:none}
+  22%{transform:translateY(8%) rotate(4deg);animation-timing-function:cubic-bezier(.17,.53,.49,1)}
+  45%{transform:translate(-6%,-36%) rotate(-7deg);animation-timing-function:cubic-bezier(.52,0,.76,.5)}
+  69%{transform:translate(0,5%) rotate(3deg)}
+  83%{transform:translateY(-5%)}
+  100%{transform:none}
+}
+@media(max-height:690px){
+  .card[data-scene=duo] .intro,.card[data-scene=kid] .intro,.card[data-scene=pig] .intro{top:20.5%}
+  .card[data-scene=duo] .letter,.card[data-scene=kid] .letter,.card[data-scene=pig] .letter{top:31.5%}
+}
+@media(max-height:500px){
+  .card[data-scene] .invite{gap:0}
+  .card[data-scene] .invite svg{width:18px;height:18px}
+  .guest{top:71%}
+  .card[data-scene] .intro{top:17%}
+}

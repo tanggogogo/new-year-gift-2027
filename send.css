@@ -1,0 +1,85 @@
+[hidden]{display:none!important}
+body #editor{min-width:0}
+body #editor .field{margin-bottom:14px}
+body #editor fieldset{margin-bottom:15px}
+body #editor #address{margin:0 0 14px}
+body #editor #scenes .tile{height:clamp(68px,9vw,90px)}
+body #editor .select{display:flex;align-items:center;white-space:normal}
+body #editor .select span{display:block;white-space:normal;overflow-wrap:anywhere}
+body #editor .label,body #editor legend{font-size:15px}
+body #editor .buttons{margin-top:19px}
+body #editor .buttons>*{min-height:49px}
+body #editor #sendGift,#sheet #copy{border:0;background:linear-gradient(106deg,#ffe8b4,#f6c67a);color:#102041;font-weight:600}
+.sample{padding:12px 15px;display:flex;align-items:center;gap:14px;border:1px solid #ffffff1c;border-radius:15px;background:linear-gradient(110deg,#1c3657,#142644)}
+.sample img{border-radius:9px;flex-shrink:0;object-fit:cover}
+.sample div{min-width:0}
+.sample strong,.sample span{display:block;overflow-wrap:anywhere}
+.sample strong{font-size:16px;line-height:1.45;color:#ffe6b4;font-weight:500}
+.sample span{color:#d0dbed;margin-top:4px;font-size:14px;line-height:1.5}
+.sampleNote{color:#b0bfd8;margin-top:7px;font-size:13px;line-height:1.6}
+#sender{position:fixed;inset:0;background:rgba(1,6,19,.83);z-index:9;display:flex;align-items:center;justify-content:center;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);padding:18px}
+#sheet{width:min(100%,770px);max-height:100%;border-radius:24px;background:linear-gradient(120deg,#122b4e,#08162f);border:1px solid #ffffff25;padding:22px 28px 28px;overflow:auto;overscroll-behavior:contain;box-shadow:0 24px 72px #01081869}
+#sheet header{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}
+#sheet h2{font:600 24px/1.5 "Songti SC","STSong","SimSun",serif;color:#ffedc8;letter-spacing:.04em;margin:0}
+#sheet button{cursor:pointer;border:0}
+#exit{display:grid;width:44px;height:44px;margin-right:-8px;place-items:center;background:none;color:#e1ecff}
+.sendGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:center}
+.artPane{display:flex;justify-content:center;align-items:center;min-width:0}
+.artPane img{display:block;width:100%;height:auto;max-width:100%;border-radius:12px;box-shadow:0 10px 30px #0107154a;-webkit-touch-callout:default;user-select:auto}
+#qrImage{border:6px solid #fff}
+.modes{display:grid;grid-template-columns:1fr 1fr;background:#010b1f99;border-radius:12px;padding:4px;gap:3px;font-size:14px}
+.modes button{background:none;min-height:40px;border-radius:9px;color:#bdccea}
+.modes [aria-pressed=true]{background:#264365;color:#ffe4af}
+#instructions p{font-size:16px;margin:15px 0 0;line-height:1.67;color:#e4ecfa}
+#instructions b{display:block;font-weight:500;color:#ffdda6}
+#instructions .secondary{font-size:14px;line-height:1.65;color:#b7c9e5}
+.actions{display:grid;grid-template-columns:1fr 1.27fr;gap:9px;margin-top:20px}
+.actions>*{min-height:46px;border-radius:25px;font-size:15px;white-space:nowrap;display:flex;justify-content:center;align-items:center;gap:6px;text-decoration:none}
+#saveArt{border:1px solid #b29669;color:#ffe1a9}
+#sheet #copy{padding:0 4px}
+#sheet .actions a:only-child,#sheet .actions a[hidden]+button{grid-column:1/-1}
+#sender.artError .artPane,#sender.artError .modes,#sender.artError #instructions{display:none}
+#sender.artError .sendGrid{display:block}
+#sender.artError #sheet{max-width:475px}
+#manual{width:100%;max-width:100%}
+body.sending{overflow:hidden}
+body #editor #scenes{grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
+body #editor #scenes .tile{height:auto;aspect-ratio:1}
+body #editor #scenes .scene{font-size:13px}
+.maker-guest{position:absolute;width:42%;top:74%;transform:translate(-50%,-50%);filter:drop-shadow(0 5px 11px #020a2b80);display:none}
+.maker-tutu{left:25%}
+.maker-pig{left:76%;width:38%}
+[data-style=duo] .maker-guest,[data-style=kid] .maker-tutu,[data-style=pig] .maker-pig{display:block}
+.cover[data-style] .box{top:51%;width:64%}
+.cover[data-style] .paper{top:8%}
+@media(max-width:710px){
+  #sender{align-items:flex-end;padding:0}
+  #sheet{width:min(100%,480px);border-radius:22px 22px 0 0;padding:12px 20px calc(20px + env(safe-area-inset-bottom,0px));max-height:96%}
+  #sheet header{margin-bottom:11px}
+  #sheet h2{font-size:21px}
+  .sendGrid{display:flex;flex-direction:column;gap:14px;align-items:stretch}
+  .directions{display:contents}
+  .modes{order:-1}
+  .artPane img{max-width:270px;max-height:43vh;width:auto;max-width:min(100%,300px)}
+  #instructions p{margin:0;font-size:14px}
+  #instructions p:first-child{display:none}
+  #instructions b{display:none}
+  #instructions .secondary{margin-top:5px;font-size:13px}
+  .actions{margin-top:0}
+  #sheet #status:empty{display:none}
+  #sheet #status:not(:empty){margin:0;font-size:14px}
+  #sheet .actions>*{font-size:14px}
+  .sample{padding:11px;gap:12px}
+  .sample img{width:58px;height:58px}
+  .sample strong{font-size:15px}
+  .sample span{font-size:13px}
+  body #editor #scenes{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  body #editor #scenes .tile{height:auto;aspect-ratio:1}
+  body #editor #scenes .tile img{object-fit:contain;object-position:center}
+  body #editor #scenes .scene input:checked+.tile:after{right:4px;top:4px;width:16px;line-height:16px;font-size:11px}
+  body #editor #scenes .scene{font-size:14px}
+  body .cover[data-style] .box{width:min(40%,154px);top:50%}
+  body .cover .maker-guest{display:none}
+  body .cover[data-style] .paper{top:16px}
+  body .cover .signature,body .cover #recipient{display:block;max-width:48vw;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+}

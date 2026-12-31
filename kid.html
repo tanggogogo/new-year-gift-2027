@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#03102c">
+  <meta name="description" content="有些祝福，想让你亲手打开。轻触礼盒，听一场新年烟花。">
+  <meta property="og:title" content="你收到了一份 2027 新年礼物">
+  <meta property="og:description" content="有些祝福，想让你亲手打开。轻触礼盒，听一场新年烟花。">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:image" content="https://tanggogogo.github.io/new-year-gift-2027/assets/share/kid.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:alt" content="星空下的新年礼物">
+  <meta property="og:image:width" content="600">
+  <meta property="og:image:height" content="600">
+  <meta property="og:url" content="https://tanggogogo.github.io/new-year-gift-2027/kid.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>你收到了一份 2027 新年礼物</title>
+  <link rel="icon" href="assets/closed.webp">
+  <link rel="preload" href="assets/vendor/title.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="friends.css">
+  <script src="choices.js"></script>
+  <script src="share.js"></script>
+  <script defer src="effects.js"></script>
+  <script defer src="card.js"></script>
+  <script defer src="assets/vendor/three.min.js"></script>
+  <script defer src="gift.js"></script>
+</head>
+<body>
+  <img id="share-cover" src="assets/share/kid.jpg" width="600" height="600" hidden alt="">
+  <main id="card" class="card">
+    <div class="backdrop" aria-hidden="true"><img id="view" alt="" fetchpriority="high"></div>
+    <div class="vignette"></div>
+    <div class="stage" aria-hidden="true">
+      <div class="aura"></div>
+      <div class="present" id="present">
+        <div class="standin">
+          <img class="closed" src="assets/closed.webp" alt="" fetchpriority="high">
+          <img class="bottom" src="assets/base.webp" alt="">
+          <img class="lid" src="assets/lid.webp" alt="">
+          <img class="open" src="assets/open.webp" alt="">
+        </div>
+        <canvas id="model"></canvas>
+        <div class="beam"></div><div class="star-core"></div>
+      </div>
+    </div>
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <div class="friends">
+      <div class="guest tutu"><div class="gesture"><img src="assets/tutu.webp" alt="大耳朵图图披着红披风，飞来送你一颗星"><i></i></div></div>
+      <div class="guest piggy"><div class="gesture"><img src="assets/gg.webp" alt="猪猪侠捧着金元宝向你拜年"><i></i></div></div>
+    </div>
+    <div class="flash" aria-hidden="true"></div>
+    <section class="intro" aria-label="新年礼物">
+      <div class="edition"><span class="side"></span><span class="date">2027</span><span class="side"></span></div>
+      <h1 class="foil">新年的第一份礼物</h1>
+      <div class="address" id="address">给你，亲启</div>
+    </section>
+    <section class="letter" aria-live="polite" aria-hidden="true">
+      <div class="dedication" id="dedication"></div>
+      <div class="year foil">2027</div>
+      <h2 class="greeting foil">新年快乐</h2>
+      <div class="flourish" aria-hidden="true"><span class="side"></span>✦<span class="side"></span></div>
+      <p id="wishes"></p>
+      <div class="signature" id="signature"></div>
+    </section>
+    <button class="touch" id="touch" type="button" aria-label="拆开新年礼盒">
+      <span id="invite" class="invite">
+        <svg viewBox="0 0 32 35" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 17a9 9 0 1 1 14-4M9 14a5 5 0 1 1 8-2" opacity=".7"/>
+          <path d="M11 21V10c0-3 4-3 4 0v7c1-3 4-2 4 0v1c1-2 4-1 4 1v1c2-1 4 0 4 2v3c0 3-2 6-4 8H12l-6-8c-2-3 0-5 2-4l3 2Z"/>
+        </svg>
+        <span>轻触礼盒，拆开惊喜</span>
+      </span>
+    </button>
+    <div class="after" hidden>
+      <button id="again" aria-label="再拆一次" type="button"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3.3 10A9 9 0 1 1 5 18.4"/></svg>再拆一次</button>
+      <span>点按或长按放烟花</span>
+      <button type="button" id="wish"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 8h.1M12 12h.1M16 16h.1" stroke-linecap="round" stroke-width="2.1"/></svg>换句祝福</button>
+    </div>
+    <nav class="toolbar" aria-label="场景与配乐">
+      <button id="land" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu">
+        <svg viewBox="0 0 24 24"><rect x="2.5" y="3.5" width="19" height="17" rx="3.5"/><circle cx="15.5" cy="9" r="1.7"/><path d="m3 16 5-5 5 5 3-3 5 5"/></svg>
+        换场景
+      </button>
+      <div class="soundbar">
+        <button id="next" aria-label="下一首" type="button" hidden>
+          <svg viewBox="0 0 24 24"><path d="m5 5 11 7-11 7zM19 5v14"/></svg>
+        </button>
+        <button id="music" type="button" aria-label="关闭配乐" aria-pressed="true">
+          <svg viewBox="0 0 24 24"><path d="M9 17V6l10-2v11M9 9l10-2"/><ellipse fill="currentColor" cx="6" cy="17.5" rx="3" ry="2.2"/><ellipse fill="currentColor" cx="16" cy="15.5" rx="3" ry="2.2"/><path class="slash" d="M2 2 22 22" stroke-width="2"/></svg>
+        </button>
+      </div>
+    </nav>
+    <div class="notice" id="notice" role="status"></div>
+    <div class="veil" id="veil" hidden>
+      <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="menu-title" id="menu">
+        <header><h2 id="menu-title">选一个新年场景</h2>
+          <button id="dismiss" aria-label="关闭场景选择" type="button"><svg viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
+        </header>
+        <div id="scene-list"></div>
+      </section>
+    </div>
+    <audio id="cue" src="assets/music/open.mp3" preload="auto" playsinline webkit-playsinline></audio>
+    <audio id="audio" preload="auto" playsinline webkit-playsinline></audio>
+    <noscript>请用支持 JavaScript 的手机浏览器打开礼盒。</noscript>
+  </main>
+</body>
+</html>
